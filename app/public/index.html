@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071656">
+<meta name="robots" content="noindex, nofollow">
+<title>FlexiZero indicação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/motion.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM5 17a3 3 0 013-3h11"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5a2.2 2.2 0 013 3L8 19l-4 1zM14 7l3 3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6M16 5.2a3 3 0 010 5.6M18 14.3c1.8.8 3 2.6 3 5.7"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1112 20a8 8 0 01-3.8-1L4 20z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.5-2-1.5-2.5-2.5l.8-1-1-2L9 8.5z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+  </defs>
+</svg>
+
+<main class="phone" id="phone">
+
+<!-- ===================== ENTRAR (consultor, gestor, financeiro) ===================== -->
+<section id="m-login" class="hide">
+  <div class="login">
+    <img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto">
+    <h1>Flexi<span>Zero</span></h1>
+    <p>Entre com o e-mail e a senha que a gestão te passou.</p>
+    <form id="fLogin" autocomplete="on">
+      <label for="lEmail">E-mail</label>
+      <input class="in" id="lEmail" type="email" inputmode="email" autocomplete="username" required>
+      <label for="lSenha">Senha</label>
+      <input class="in" id="lSenha" type="password" autocomplete="current-password" required>
+      <div class="err hide" id="lErr" role="alert"></div>
+      <button class="btn or" id="lGo" type="submit" style="margin-top:6px">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===================== LINK INVÁLIDO ===================== -->
+<section id="m-x" class="hide">
+  <div class="xpage">
+    <div class="bar"><img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto"><h1>Ops, esse link<br>não abre.</h1></div>
+    <div class="xbody"><p id="xMsg">Peça um novo link ao seu consultor da FlexiAuto.</p></div>
+  </div>
+</section>
+
+<!-- ===================== PEDIDO DE EXCLUSÃO (quem foi indicado) ===================== -->
+<section id="m-s" class="hide">
+  <div class="xpage">
+    <div class="bar"><img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto"><h1>Não quero receber<br>contato</h1><p>Informe o seu WhatsApp e apagamos o seu número da nossa lista.</p></div>
+    <div class="xbody" id="sForm">
+      <label class="hint" for="sTel">Seu WhatsApp com DDD</label>
+      <input class="in" id="sTel" type="tel" inputmode="tel" placeholder="(49) 99999-9999" autocomplete="tel">
+      <div class="err hide" id="sErr" role="alert"></div>
+      <button class="btn nv" id="sGo">Apagar o meu número</button>
+      <p class="hint">Se você já é associado da FlexiAuto, o seu cadastro continua normalmente. Isto só tira o seu número da lista de indicações.</p>
+    </div>
+    <div class="xbody hide" id="sOk"><p><b style="color:var(--navy)">Pronto.</b> Seu número foi removido e você não receberá novos contatos por indicação.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ASSOCIADO ===================== -->
+<section id="m-a" class="hide">
+  <div id="a-home">
+    <header class="hero">
+      <img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto">
+      <span class="tag eyebrow">Programa de indicação</span>
+      <h1 class="wm" aria-label="FlexiZero">
+        <span class="a">Flexi</span>
+        <span class="b">Zero
+          <svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11C60 3 130 2 298 6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+        </span>
+      </h1>
+      <p class="hi" id="hi">Para cada indicado que fechar, você ganha <b>10% de desconto</b> em uma mensalidade.</p>
+      <div class="go">
+        <button class="btn or" data-open><svg class="i"><use href="#i-plus"/></svg>Indicar agora</button>
+        <a class="btn ln" href="#como" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);text-decoration:none">Como funciona</a>
+      </div>
+      <div class="chips"><span>Carro e moto</span><span>Sem limite de indicações</span><span>Sem burocracia</span></div>
+    </header>
+
+    <section class="sec" id="como">
+      <div class="eyebrow">Passo a passo</div>
+      <h2 class="t">Indicou, fechou, descontou.</h2>
+      <div class="flow">
+        <div class="fs"><div class="n">1</div><div><h3>Você indica quem tem carro ou moto</h3><p>Escolha os contatos da agenda ou digite nome e WhatsApp. Leva menos de um minuto.</p></div></div>
+        <div class="fs"><div class="n">2</div><div><h3>Um consultor chama cada indicado</h3><p>O atendimento é feito pelo WhatsApp, citando que foi você quem indicou.</p></div></div>
+        <div class="fs"><div class="n">3</div><div><h3>Fechou? O desconto vai para você</h3><p>10% da sua própria mensalidade, abatido na mensalidade seguinte ao fechamento.</p></div></div>
+      </div>
+    </section>
+
+    <section class="calc" aria-labelledby="ch">
+      <div class="eyebrow">Simulador</div>
+      <h2 id="ch">Quanto você pode economizar?</h2>
+      <div class="row"><label for="sMens">Sua mensalidade</label><output id="oMens">R$ 180</output></div>
+      <input type="range" id="sMens" min="80" max="400" step="10" value="180">
+      <div class="row"><label for="sInd">Indicados que fecharam</label><output id="oInd">3</output></div>
+      <input type="range" id="sInd" min="0" max="10" step="1" value="3">
+      <div class="bars" id="bars"></div>
+      <div class="res"><small>Sua mensalidade de <span id="mesNome">janeiro</span></small><span class="old" id="rOld">R$ 180,00</span><span class="new" id="rNew">R$ 126,00</span><span class="sv" id="rSv">Você economiza R$ 54,00</span></div>
+    </section>
+    <p class="fine">Estimativa considerando indicados com mensalidade igual à sua. O desconto vale para uma mensalidade, a seguinte ao fechamento.</p>
+
+    <div class="trust">
+      <div><svg class="i"><use href="#i-lock"/></svg>Não pedimos senha nem pagamento</div>
+      <div><svg class="i"><use href="#i-pencil"/></svg>Só nome e telefone de quem você indicar</div>
+      <div><svg class="i"><use href="#i-pin"/></svg>FlexiAuto Proteção Veicular, Chapecó/SC</div>
+    </div>
+    <div class="footer"><b>Regulamento</b> disponível com a associação. Os dados dos indicados são usados só para contato sobre a proteção veicular e podem ser excluídos a qualquer momento. Foi indicado e não quer contato? <a href="/sair" style="color:var(--navy);font-weight:700">Peça a exclusão aqui</a>.</div>
+  </div>
+
+  <div id="a-mine" class="pg hide">
+    <div class="bar">
+      <img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto">
+      <h1>Meus indicados</h1>
+      <p>Acompanhe cada indicação e o seu desconto.</p>
+    </div>
+    <div class="stat" id="aStat"></div>
+    <div class="prize" id="aPrize"></div>
+    <div class="cards mine" id="aList"></div>
+  </div>
+
+  <nav class="dock d3" id="dockA" aria-label="Menu">
+    <button class="tab on" data-t="home"><svg class="i"><use href="#i-home"/></svg>Início</button>
+    <button class="cta" data-open><svg class="i"><use href="#i-plus"/></svg>Indicar</button>
+    <button class="tab" data-t="mine"><svg class="i"><use href="#i-users"/></svg>Meus indicados<em id="aBadge" class="hide">0</em></button>
+  </nav>
+</section>
+
+<!-- ===================== CONSULTOR ===================== -->
+<section id="m-c" class="hide">
+  <div id="c-fila" class="pg">
+    <div class="bar">
+      <img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto">
+      <button class="sair" data-sair>Sair</button>
+      <h1 id="cOi">Quem chamar<br>agora?</h1>
+      <p>Indicações do FlexiZero</p>
+    </div>
+    <div class="stat" id="cStat"></div>
+    <div class="linkcard" id="cLink"></div>
+    <div class="seg" id="cSeg" role="tablist"></div>
+    <div class="cards" id="cList"></div>
+  </div>
+  <div id="c-assoc" class="pg hide">
+    <div class="bar">
+      <img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto">
+      <button class="sair" data-sair>Sair</button>
+      <h1>Meus associados</h1>
+      <p>Envie o link do FlexiZero pelo seu WhatsApp.</p>
+    </div>
+    <div class="panel" style="margin-top:16px;display:grid;gap:10px"><button class="btn or" id="novoAssoc"><svg class="i"><use href="#i-plus"/></svg>Novo associado</button><button class="btn nv" id="impAgenda"><svg class="i"><use href="#i-book"/></svg>Importar da agenda</button></div>
+    <div class="seg" id="aSeg" role="tablist"></div>
+    <div class="cards" id="cAssoc"></div>
+  </div>
+  <nav class="dock d2" aria-label="Menu do consultor">
+    <button class="tab on" data-ct="fila"><svg class="i"><use href="#i-list"/></svg>Fila<em id="cBadge" class="hide">0</em></button>
+    <button class="tab" data-ct="assoc"><svg class="i"><use href="#i-users"/></svg>Associados</button>
+  </nav>
+</section>
+
+<!-- ===================== GESTÃO / FINANCEIRO ===================== -->
+<section id="m-g" class="hide">
+  <div class="pg">
+    <div class="bar">
+      <img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto">
+      <button class="sair" data-sair>Sair</button>
+      <h1 id="gTitulo">FlexiZero<br>em números</h1>
+      <p id="gMes"></p>
+    </div>
+    <div class="tabsx" id="gTabs" role="tablist"></div>
+
+    <div id="g-resumo" class="hide">
+      <div class="stat" id="gStat" style="margin-top:12px"></div>
+      <div class="alert" id="gAlert"></div>
+      <div class="funnel" id="gFunnel"></div>
+      <div class="rank" id="gRank"></div>
+      <div class="rank" id="gAssoc"></div>
+    </div>
+
+    <div id="g-creditos" class="hide">
+      <div class="panel">
+        <div class="mes"><button id="mPrev" aria-label="Mês anterior">‹</button><b id="mNome"></b><button id="mNext" aria-label="Próximo mês">›</button></div>
+        <div class="info" id="cInfo"></div>
+        <div id="cLista" style="display:grid;gap:10px"></div>
+      </div>
+    </div>
+
+    <div id="g-importar" class="hide">
+      <div class="panel">
+        <p class="hint">Cole o CSV exportado do sistema da associação ou escolha o arquivo. Colunas: <b>nome; telefone; cidade; consultor (e-mail); mensalidade</b>. Use "Simular" antes de importar.</p>
+        <input type="file" id="iFile" accept=".csv,text/csv,text/plain" class="in" style="padding-top:12px">
+        <textarea class="ta" id="iCsv" placeholder="nome;telefone;cidade;consultor;mensalidade&#10;Maria Silva;(49) 99999-0000;Chapecó;carla@empresa.com;180,00" aria-label="CSV de associados"></textarea>
+        <div class="acts3"><button class="btn ln" id="iSim">Simular</button><button class="btn or" id="iGo">Importar</button></div>
+        <a class="btn ln" href="/api/gestao/associados/links.csv" download style="text-decoration:none">Baixar links dos associados (CSV)</a>
+        <div class="rep hide" id="iRep"></div>
+      </div>
+    </div>
+
+    <div id="g-equipe" class="hide">
+      <div class="panel">
+        <div id="eLista" style="display:grid;gap:8px"></div>
+        <div class="man">
+          <label for="eNome">Novo usuário: nome</label><input class="in" id="eNome" type="text" autocomplete="off">
+          <label for="eEmail">E-mail</label><input class="in" id="eEmail" type="email" autocomplete="off">
+          <label for="eSenha">Senha provisória (mín. 8)</label><input class="in" id="eSenha" type="text" autocomplete="off">
+          <label for="ePapel">Papel</label>
+          <select class="in" id="ePapel"><option value="consultor">Consultor</option><option value="financeiro">Financeiro</option><option value="gestor">Gestor</option></select>
+          <div class="err hide" id="eErr" role="alert"></div>
+          <button class="btn nv" id="eGo" style="min-height:50px;font-size:15px">Criar usuário</button>
+        </div>
+      </div>
+    </div>
+    <p class="fine" style="padding-bottom:30px">Descontos só contam depois da aprovação do financeiro.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== FLUXO DE INDICAÇÃO ===================== -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sh-top">
+    <button class="x" id="shX" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button>
+    <h3 id="shT">Quem você<br>vai indicar?</h3>
+    <div class="ring" aria-hidden="true"><svg viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="21"/><circle class="fg" id="rg" cx="25" cy="25" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg><b id="rgN">0</b></div>
+  </div>
+
+  <div class="sh-body hide" id="shId">
+    <p style="color:var(--mute);font-weight:600">Só uma vez: assim a gente sabe quem está indicando e avisa você quando alguém fechar.</p>
+    <form class="man" id="fId" autocomplete="on">
+      <label for="idNome">Seu nome</label>
+      <input class="in" id="idNome" name="name" type="text" autocomplete="name" placeholder="Seu nome completo" required>
+      <label for="idTel">Seu WhatsApp com DDD</label>
+      <input class="in" id="idTel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(49) 99999-9999" required>
+      <div class="err hide" id="idErr" role="alert"></div>
+      <button class="btn or" id="idGo" type="submit" style="margin-top:4px">Continuar</button>
+    </form>
+    <p class="hint">Se o celular oferecer, toque na sugestão em cima do teclado para preencher com os seus dados.</p>
+  </div>
+
+  <div class="sh-body" id="shForm">
+    <div class="info hide" id="comoEu"></div>
+    <button class="pick hide" id="pick"><span class="ic"><svg class="i"><use href="#i-book"/></svg></span><span><b>Escolher da agenda</b><span>Marque vários contatos de uma vez</span></span></button>
+    <div class="info hide" id="noPick">Neste aparelho a agenda não abre pelo navegador. Digite abaixo, é rápido.</div>
+    <button class="pick alt hide" id="sim"><span class="ic" style="background:var(--mute)"><svg class="i"><use href="#i-users"/></svg></span><span><b>Simular agenda (modo demonstração)</b><span>Adiciona 5 contatos de exemplo</span></span></button>
+    <div class="div" id="ouDigite">ou digite</div>
+    <div class="man">
+      <label for="mn">Nome</label>
+      <input class="in" id="mn" type="text" placeholder="Ex.: Ricardo Menezes" autocomplete="off" enterkeyhint="next">
+      <label for="mt">WhatsApp com DDD</label>
+      <input class="in" id="mt" type="tel" inputmode="tel" placeholder="(49) 99999-9999" autocomplete="off" enterkeyhint="done">
+      <button class="btn nv" id="madd" style="min-height:50px;font-size:15px"><svg class="i"><use href="#i-plus"/></svg>Adicionar à lista</button>
+    </div>
+    <details class="colar">
+      <summary>Colar uma lista de contatos</summary>
+      <p class="hint">Um contato por linha, com nome e número. Ex.: <i>Maria Souza 49 99999-0000</i></p>
+      <textarea class="ta" id="colar" rows="4" placeholder="Maria Souza 49 99999-0000&#10;João (49) 98888-1111" aria-label="Lista de contatos"></textarea>
+      <button class="btn nv" id="colarGo" type="button" style="min-height:48px;font-size:15px;margin-top:8px">Adicionar da lista</button>
+    </details>
+    <div class="err hide" id="err" role="alert"></div>
+    <div class="lst" id="lst"></div>
+    <div class="consent">
+      <label for="okc"><input type="checkbox" id="okc">Avisei, ou vou avisar, essas pessoas de que a FlexiAuto pode chamá-las pelo WhatsApp.</label>
+      <details><summary>Como usamos os dados (LGPD)</summary>
+        <p>A FlexiAuto usa o nome e o telefone dos indicados somente para fazer um contato sobre a proteção veicular, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018). Não coletamos outros dados, não compartilhamos com terceiros e apagamos os contatos de quem não contratar em até 90 dias. Quem for indicado pode pedir a exclusão a qualquer momento respondendo SAIR no WhatsApp ou em <a href="/sair" style="color:var(--navy)">flexizero/sair</a>.</p></details>
+    </div>
+  </div>
+
+  <div class="sh-body hide" id="shDone">
+    <div class="ok">
+      <div class="seal"><svg class="i"><use href="#i-check"/></svg></div>
+      <h2 id="okT">Indicações enviadas!</h2>
+      <p id="okSkip" class="info hide"></p>
+      <div class="next">
+        <div><i>1</i><p><b>Um consultor chama seus indicados</b><span>Pelo WhatsApp, citando que foi você.</span></p></div>
+        <div><i>2</i><p><b>Quem fechar vira desconto</b><span>10% da sua própria mensalidade.</span></p></div>
+        <div><i>3</i><p><b>Você acompanha em Meus indicados</b><span>O desconto entra na mensalidade de <span id="okMes" style="display:inline;color:var(--navy);font-weight:800">janeiro</span>.</span></p></div>
+      </div>
+      <button class="btn wa" id="avisar"><svg class="i"><use href="#i-wa"/></svg>Avisar meus indicados</button>
+      <button class="btn ln" id="okVer">Ver meus indicados</button>
+    </div>
+  </div>
+
+  <div class="sh-foot" id="shFoot"><button class="btn or" id="enviar" disabled>Adicione contatos</button></div>
+</div>
+
+<div class="st hide" id="stSheet"><div id="stBox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/js/motion.js" defer></script>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# Uso local e para testar no celular:
+#   1) copie .env.example para .env e preencha
+#   2) docker compose up --build
+#   3) abra http://IP-DO-SEU-PC:3000/consultor no celular (mesma rede Wi-Fi)
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flexi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      POSTGRES_DB: flexizero
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flexi -d flexizero"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://flexi:${DB_PASSWORD}@db:5432/flexizero
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
+      APP_SECRET: ${APP_SECRET:?defina APP_SECRET no .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?defina ADMIN_EMAIL no .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD no .env}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      CREDITO_BASE: ${CREDITO_BASE:-indicador}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      NODE_ENV: production
+
+volumes:
+  dbdata:

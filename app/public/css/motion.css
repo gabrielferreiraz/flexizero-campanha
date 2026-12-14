@@ -1,0 +1,119 @@
+/* FlexiZero: camada de movimento. Só adiciona; remova este arquivo e o app continua igual.
+   Princípios: entradas curtas e escalonadas, saída rápida, mola só onde há recompensa, nada que atrase o toque. */
+:root{
+  --out:cubic-bezier(.22,1,.36,1);       /* desacelera suave */
+  --spring:cubic-bezier(.34,1.56,.64,1); /* leve overshoot */
+  --t-fast:.18s; --t-med:.45s; --t-slow:.8s;
+}
+
+@keyframes mo-up{from{opacity:0;transform:translateY(18px)}}
+@keyframes mo-fade{from{opacity:0}}
+@keyframes mo-pop{from{opacity:0;transform:scale(.6)}60%{transform:scale(1.08)}}
+@keyframes mo-in-left{from{opacity:0;transform:translateX(-34px) skewX(-8deg)}}
+@keyframes mo-in-right{from{opacity:0;transform:translateX(34px) skewX(-8deg)}}
+@keyframes mo-wedge{from{opacity:0;transform:translateX(160px) skewX(-20deg)}}
+@keyframes mo-wedge2{from{opacity:0;transform:translateX(220px) skewX(-20deg)}}
+@keyframes mo-draw{from{stroke-dashoffset:320}to{stroke-dashoffset:0}}
+@keyframes mo-tick{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes mo-grow{from{transform:skewX(-14deg) scaleX(0)}}
+@keyframes mo-sheen{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes mo-ping{0%{box-shadow:0 0 0 0 rgba(252,99,2,.55)}100%{box-shadow:0 0 0 16px rgba(252,99,2,0)}}
+@keyframes mo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes mo-bump{40%{transform:scale(1.25)}}
+
+/* ---------- troca de telas: toda seção/aba que aparece entra suave ---------- */
+#m-a:not(.hide),#m-c:not(.hide),#m-g:not(.hide),#m-s:not(.hide),#m-x:not(.hide),#m-login:not(.hide){animation:mo-fade .35s var(--out)}
+#a-home:not(.hide),#a-mine:not(.hide),#c-fila:not(.hide),#c-assoc:not(.hide),#g-resumo:not(.hide),#g-creditos:not(.hide),#g-importar:not(.hide),#g-equipe:not(.hide){animation:mo-up .5s var(--out)}
+
+/* ---------- hero: a marca "monta" na tela ---------- */
+.hero .logo{animation:mo-fade .6s var(--out) .05s backwards}
+.hero:before{animation:mo-wedge .9s var(--out) .05s backwards}
+.hero:after{animation:mo-wedge2 1.1s var(--out) .15s backwards}
+.hero .tag{animation:mo-up .6s var(--out) .15s backwards}
+.wm .a{animation:mo-in-left .75s var(--out) .22s backwards}
+.wm .b{animation:mo-in-right .75s var(--out) .34s backwards}
+.wm .b svg path{stroke-dasharray:320;animation:mo-draw .9s var(--out) .8s backwards}
+.hero .hi{animation:mo-up .6s var(--out) .55s backwards}
+.hero .go{animation:mo-up .6s var(--out) .68s backwards}
+.hero .chips span{animation:mo-pop .5s var(--spring) backwards}
+.hero .chips span:nth-child(1){animation-delay:.85s}.hero .chips span:nth-child(2){animation-delay:.93s}.hero .chips span:nth-child(3){animation-delay:1.01s}
+.hero .go .btn.or{animation:mo-ping 1.6s var(--out) 1.6s 2}
+
+/* barra do topo das outras telas (consultor/gestão/meus indicados) */
+.bar .logo{animation:mo-fade .5s var(--out) backwards}
+.bar h1{animation:mo-up .55s var(--out) .08s backwards}
+.bar p{animation:mo-up .55s var(--out) .16s backwards}
+
+/* ---------- listas e cartões: entrada escalonada ---------- */
+.cards>*,#aList>*,#cLista>*,#eLista>*{animation:mo-up .4s var(--out) backwards}
+.cards>*:nth-child(1),#cLista>*:nth-child(1){animation-delay:.02s}
+.cards>*:nth-child(2),#cLista>*:nth-child(2){animation-delay:.05s}
+.cards>*:nth-child(3),#cLista>*:nth-child(3){animation-delay:.08s}
+.cards>*:nth-child(n+4),#cLista>*:nth-child(n+4){animation-delay:.1s}
+.stat div{animation:mo-up .55s var(--out) backwards}
+.stat div:nth-child(2){animation-delay:.07s}.stat div:nth-child(3){animation-delay:.14s}
+.prize,.linkcard,.alert,.info{animation:mo-up .55s var(--out) .12s backwards}
+.lst>.ct:last-child{animation:mo-pop .35s var(--spring) backwards}   /* só o contato recém-adicionado */
+.seg button{min-height:44px;transition:background .25s var(--out),color .25s var(--out),transform .15s}
+.seg button:active{transform:scale(.95)}
+/* durante a atualização em segundo plano nada se mexe (evita "piscar" a cada minuto) */
+html.quiet *{animation-duration:0s!important;animation-delay:0s!important}
+
+/* ---------- toque: botões respondem ---------- */
+.btn,.pick,.tab,.cta,.st button.o,.seg button,.card .acts button{transition:transform .18s var(--out),box-shadow .25s var(--out),background .25s,filter .2s}
+.btn:active,.pick:active,.cta:active,.st button.o:active{transform:scale(.97)}
+.btn.or,.cta{position:relative;overflow:hidden}
+.btn.or:not(:disabled):after,.cta:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-20deg);animation:mo-sheen 3.5s var(--out) 2.2s 2;pointer-events:none}
+.btn:not(:disabled):hover{filter:brightness(1.06)}
+.btn.or:not(:disabled):hover{box-shadow:0 14px 28px -8px rgba(252,99,2,.75)}
+.btn:disabled{transition:background .3s,color .3s}
+.card{transition:transform .25s var(--out),box-shadow .25s var(--out)}
+.tab svg{transition:transform .35s var(--spring)}
+.tab.on svg{transform:translateY(-2px) scale(1.12)}
+.tab.on:before{animation:mo-pop .4s var(--spring)}
+.tab em{animation:mo-bump .4s var(--spring)}
+.in{transition:box-shadow .2s var(--out),border-color .2s,background .2s}
+.in:focus{box-shadow:0 0 0 4px rgba(252,99,2,.18)}
+
+/* ---------- gaveta de indicação e pop-ups ---------- */
+.sheet{transition:transform .36s var(--out),visibility 0s linear .36s}
+.sheet.open{transition:transform .36s var(--out),visibility 0s}
+.sheet.open .sh-top h3{animation:mo-in-left .4s var(--out) .08s backwards}
+.sheet .sh-foot{transition:transform .4s var(--out)}
+.ring .fg{transition:stroke-dashoffset .6s var(--out)}
+.ring b{transition:transform .3s var(--spring)}
+.st:not(.hide){animation:mo-fade .25s var(--out)}
+.st:not(.hide)>div{animation:mo-up .45s var(--out)}
+.toast{transition:opacity .3s var(--out),transform .45s var(--spring)}
+
+/* tela de "indicações enviadas" */
+.seal{animation:mo-pop .7s var(--spring) .1s backwards}
+.seal svg path{stroke-dasharray:40;animation:mo-tick .5s var(--out) .45s backwards}
+.ok h2{animation:mo-up .55s var(--out) .3s backwards}
+.next>div{animation:mo-up .55s var(--out) backwards}
+.next>div:nth-child(1){animation-delay:.45s}.next>div:nth-child(2){animation-delay:.55s}.next>div:nth-child(3){animation-delay:.65s}
+.ok .btn{animation:mo-up .55s var(--out) .8s backwards}
+
+/* ---------- barras e gráficos crescem ---------- */
+.fl i{animation:mo-grow .9s var(--out) backwards}
+.fl:nth-child(3) i{animation-delay:.08s}.fl:nth-child(4) i{animation-delay:.16s}.fl:nth-child(5) i{animation-delay:.24s}.fl:nth-child(n+6) i{animation-delay:.3s}
+.bars i{transition:background .25s var(--out),transform .35s var(--spring)}
+.bars i.on{transform:skewX(-14deg) scaleY(1.12)}
+.res .new{transition:opacity .2s}
+.rk{animation:mo-up .5s var(--out) backwards}
+.rk:nth-child(3){animation-delay:.08s}.rk:nth-child(4){animation-delay:.14s}.rk:nth-child(5){animation-delay:.2s}.rk:nth-child(n+6){animation-delay:.26s}
+.skeleton{animation:sk 1.2s infinite,mo-fade .3s}
+
+/* ---------- revelar ao rolar ---------- */
+html.mo .rv:not(.vis){opacity:0;transform:translateY(14px)}
+html.mo .rv{transition:opacity .45s var(--out),transform .45s var(--out);transition-delay:var(--d,0s)}
+html.mo .rv.vis{opacity:1;transform:none}
+.flow:before{transform-origin:top;transition:transform 1s var(--out)}
+html.mo .flow.rv:not(.vis):before{transform:scaleY(0)}
+.fs .n{transition:transform .5s var(--spring)}
+html.mo .fs.rv:not(.vis) .n{transform:scale(.5) rotate(-12deg)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  html.mo .rv:not(.vis){opacity:1;transform:none}
+}
