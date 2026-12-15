@@ -348,3 +348,12 @@ body[data-tela="m-login"] .phone{min-height:100svh}
 .linkcard .acts3 .wa{grid-column:1/-1;min-height:52px}
 .linkcard .acts3 .btn{white-space:nowrap}
 .fl i:empty{min-width:0}
+
+/* ===== sensação de app no celular: sem elástico, sem puxar para atualizar, sem deslizar para os lados ===== */
+html,body{overscroll-behavior:none;overflow-x:hidden;max-width:100%}
+@media (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,textarea,.url,.ta{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+  img,svg{-webkit-user-drag:none;user-drag:none}
+  .seg,.tabsx{overscroll-behavior-x:contain} /* os filtros em linha ainda rolam de lado, sem puxar a página */
+}
