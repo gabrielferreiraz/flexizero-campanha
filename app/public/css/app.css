@@ -350,7 +350,7 @@ body[data-tela="m-login"] .phone{min-height:100svh}
 .fl i:empty{min-width:0}
 
 /* ===== sensação de app no celular: sem elástico, sem puxar para atualizar, sem deslizar para os lados ===== */
-html,body{overscroll-behavior:none;overflow-x:hidden;max-width:100%}
+html,body{overscroll-behavior:none;overflow-x:clip;max-width:100%} /* clip (e não hidden): bloqueia o lado sem travar a rolagem vertical */
 @media (pointer:coarse){
   body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   input,textarea,.url,.ta{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
