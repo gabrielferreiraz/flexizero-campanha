@@ -16,7 +16,7 @@
 
   
   /* moldura do celular */
-  .phone{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--paper);position:relative;overflow-x:clip;padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
+  .phone{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--paper);position:relative;overflow-x:hidden;overflow-x:clip;padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
   @media(min-width:700px){
     body{background:radial-gradient(1200px 600px at 20% -10%,#14247a 0,var(--navy) 55%,var(--ink) 100%) fixed}
     .phone{margin:22px auto;border-radius:34px;box-shadow:0 40px 90px rgba(0,0,0,.45);min-height:calc(100dvh - 44px)}
@@ -92,7 +92,7 @@
   .footer b{color:var(--navy)}
 
   /* DOCK */
-  .dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;z-index:60;height:calc(var(--dock) + env(safe-area-inset-bottom));padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;align-items:center;gap:6px}
+  .dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;z-index:60;height:calc(var(--dock) + env(safe-area-inset-bottom));padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;align-items:center;gap:6px}
   .dock.d3{grid-template-columns:1fr 1.5fr 1fr}
   .dock.d2{grid-template-columns:1fr 1fr}
   .tab{display:grid;justify-items:center;gap:3px;font-size:11px;font-weight:800;color:var(--mute);padding:6px 0;position:relative}
@@ -143,10 +143,10 @@
   .ct .rm{width:40px;height:40px;border-radius:12px;color:var(--mute);display:grid;place-items:center}
   .empty{border:2px dashed var(--line);border-radius:18px;padding:22px 16px;text-align:center;color:var(--mute);font-size:14px}
   .consent{background:#fff;border-radius:18px;padding:14px;display:grid;gap:10px}
-  .consent label{display:flex;gap:12px;align-items:flex-start;font-weight:700;color:var(--navy);cursor:pointer}
-  .consent input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--navy);display:grid;place-items:center;background:#fff;margin-top:1px}
-  .consent input:checked{background:var(--orange);border-color:var(--orange)}
-  .consent input:checked:after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .consent label,.sh-foot .cl{display:flex;gap:12px;align-items:flex-start;font-weight:700;color:var(--navy);cursor:pointer}
+  .consent input,.sh-foot .cl input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--navy);display:grid;place-items:center;background:#fff;margin-top:1px}
+  .consent input:checked,.sh-foot .cl input:checked{background:var(--orange);border-color:var(--orange)}
+  .consent input:checked:after,.sh-foot .cl input:checked:after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
   .consent details{font-size:13px;color:var(--mute)}
   .consent summary{font-weight:700;color:var(--navy);cursor:pointer}
   .consent details p{margin-top:8px}
@@ -236,7 +236,7 @@
 
 /* ===== telas do sistema real ===== */
 .bar .sair{position:absolute;right:16px;top:14px;color:#fff;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.14);z-index:2}
-.login{min-height:100dvh;background:var(--navy);color:#fff;padding:26px 22px 32px;position:relative;overflow:hidden;isolation:isolate;display:grid;align-content:start;gap:14px}
+.login{min-height:100vh;min-height:100dvh;background:var(--navy);color:#fff;padding:26px 22px 32px;position:relative;overflow:hidden;isolation:isolate;display:grid;align-content:start;gap:14px}
 .login:before{content:"";position:absolute;z-index:-1;right:-70px;top:-30px;width:150px;height:280px;background:var(--orange);transform:skewX(-20deg)}
 .login:after{content:"";position:absolute;z-index:-1;right:100px;top:-30px;width:28px;height:280px;background:#12257f;transform:skewX(-20deg)}
 .login .logo{height:30px;display:block}
@@ -298,3 +298,53 @@
 /* marca: selo CG ao lado do logo */
 .brand{display:inline-flex;align-items:center;gap:8px}
 .brand i{font:900 italic 12px/1 var(--display,inherit);font-stretch:114%;letter-spacing:.5px;background:var(--orange);color:var(--navy);padding:5px 7px 4px;transform:skewX(-12deg);border-radius:3px}
+
+/* ===== correções de design: contraste, leitura, foco e toque ===== */
+:root{--orange-ink:#B33F00} /* laranja para TEXTO sobre fundo claro (5:1); o laranja da marca fica para fundos e detalhes */
+.btn.or,.pill.o{color:var(--navy)} /* branco sobre #FC6302 dá só 3:1; azul-marinho dá 5,6:1 */
+.btn.or:focus-visible{outline-color:var(--navy)}
+.prize{color:var(--navy)}
+.sec .eyebrow,.stat .hot b,.rk .p{color:var(--orange-ink)}
+.pill{font-size:12px}.badges .pill{font-size:11px}
+.hint,.rk span,.rk em small,.fine,.footer{font-size:13px}
+.stat span{font-size:12px}.tab{font-size:12px}
+.ct .rm{width:44px;height:44px}
+.btn:disabled{color:#5E668F}
+.sh-foot .cl{margin-bottom:12px;font-size:14px;line-height:1.35}
+.sh-foot .cl input{width:28px;height:28px}
+body:has(#stSheet:not(.hide)) .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
+.in:focus-visible{outline:3px solid var(--navy);outline-offset:1px}
+
+/* ===== acabamento no celular (Android e iPhone) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--navy)}
+body{background:var(--paper);overscroll-behavior-y:none}
+button,a,.tab,.seg button{touch-action:manipulation}
+input,textarea,select{-webkit-appearance:none;appearance:none;border-radius:14px}
+.ta{font-size:16px} /* abaixo de 16px o iPhone dá zoom ao tocar no campo */
+select.in{background-image:linear-gradient(45deg,transparent 50%,var(--navy) 50%),linear-gradient(135deg,var(--navy) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px}
+/* telas de entrada e erro: tela cheia, sem sobra de rolagem nem faixa clara embaixo */
+body[data-tela="m-login"],body[data-tela="m-x"],body[data-tela="m-s"]{background:var(--navy)}
+body[data-tela="m-login"] .phone,body[data-tela="m-x"] .phone{padding-bottom:0;background:var(--navy)}
+body[data-tela="m-login"] .phone{min-height:100svh}
+.login{padding:calc(26px + env(safe-area-inset-top)) 22px calc(32px + env(safe-area-inset-bottom))}
+.login:before,.login:after{height:190px} /* o bloco diagonal não invade mais o texto */
+.login p{position:relative;z-index:1}
+.login label{opacity:1;color:#C9D0F0}
+.login .in{font-size:17px}
+.hero{padding-top:calc(18px + env(safe-area-inset-top))}
+.bar{padding-top:calc(18px + env(safe-area-inset-top))}
+.bar .sair{top:calc(14px + env(safe-area-inset-top))}
+.hero .chips span{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.sheet,.st>div{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sh-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(min-width:700px){body[data-tela="m-login"] .phone,body[data-tela="m-x"] .phone{background:var(--paper)}}
+
+/* cabeçalho das telas internas: o bloco laranja fica só no canto, sem cruzar o título */
+.bar:before,.bar:after{height:66px}
+.bar .sair{background:rgba(7,22,86,.9);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+.bar .sair{min-height:36px}
+/* cartão do link do consultor: WhatsApp em destaque, cópias lado a lado */
+.linkcard .acts3{grid-template-columns:1fr 1fr}
+.linkcard .acts3 .wa{grid-column:1/-1;min-height:52px}
+.linkcard .acts3 .btn{white-space:nowrap}
+.fl i:empty{min-width:0}

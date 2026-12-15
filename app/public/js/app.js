@@ -49,22 +49,39 @@ async function api(method, url, body) {
   return j;
 }
 
-function mostrar(id) { ['m-login', 'm-x', 'm-s', 'm-a', 'm-c', 'm-g'].forEach((s) => $('#' + s).classList.toggle('hide', s !== id)); window.scrollTo(0, 0); }
+function mostrar(id) { ['m-login', 'm-x', 'm-s', 'm-a', 'm-c', 'm-g'].forEach((s) => $('#' + s).classList.toggle('hide', s !== id)); document.body.dataset.tela = id; window.scrollTo(0, 0); }
+/* mascara de celular (11 digitos) para qualquer campo */
+function maskTel(el) { if (!el) return; el.addEventListener('input', (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d; }); }
 
 /* ---------- folhas de pergunta e escolha (usam #stSheet) ---------- */
-function fechaSt() { $('#stSheet').classList.add('hide'); }
+/* gavetas: foco, Esc, fundo inerte e retorno do foco (acessibilidade) */
+let focoAntes = null;
+function trava(on) { const ph = document.getElementById('phone'); if (ph) ph.inert = on; }
+function abrirSt(focar) {
+  focoAntes = document.activeElement; $('#stSheet').classList.remove('hide'); trava(true);
+  setTimeout(() => { const f = focar ? $(focar) : $('#stBox button, #stBox input'); if (f) f.focus(); }, 60);
+}
+function fechaSt() { $('#stSheet').classList.add('hide'); trava(false); if (focoAntes && focoAntes.focus) focoAntes.focus(); focoAntes = null; }
+document.addEventListener('keydown', (e) => {
+  const st = !$('#stSheet').classList.contains('hide'); const sh = $('#sheet').classList.contains('open');
+  if (e.key === 'Escape') { if (st) { e.preventDefault(); const n = $('#stNo'); if (n) n.click(); else fechaSt(); } else if (sh) { e.preventDefault(); $('#shX').click(); } return; }
+  if (e.key !== 'Tab' || (!st && !sh)) return;
+  const raiz = st ? $('#stBox') : $('#sheet'); // mantem o Tab dentro da gaveta aberta
+  const fs = [...raiz.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,summary,a[href]')].filter((x) => x.offsetParent !== null);
+  if (!fs.length) return; const a = fs[0]; const z = fs[fs.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+});
 $('#stSheet').addEventListener('click', (e) => { if (e.target.id === 'stSheet') fechaSt(); });
 
 function perguntar({ titulo, texto, rotulo, tipo = 'text', placeholder = '', valorInicial = '', confirmar = 'Confirmar' }) {
   return new Promise((ok) => {
-    $('#stBox').innerHTML = `<h4>${esc(titulo)}</h4>${texto ? `<p>${esc(texto)}</p>` : ''}
+    $('#stBox').innerHTML = `<h4 id="stT">${esc(titulo)}</h4>${texto ? `<p>${esc(texto)}</p>` : ''}
       <label class="hint" for="stIn">${esc(rotulo)}</label>
       <input class="in" id="stIn" type="${tipo}" ${tipo === 'number' ? 'inputmode="decimal" step="0.01" min="0"' : ''} placeholder="${esc(placeholder)}" value="${esc(valorInicial)}" autocomplete="off">
       <div class="err hide" id="stErr"></div>
       <button class="btn or" id="stOk" style="margin-top:6px">${esc(confirmar)}</button>
       <button class="o" id="stNo" style="justify-content:center">Cancelar</button>`;
-    $('#stSheet').classList.remove('hide');
-    setTimeout(() => $('#stIn').focus(), 50);
+    abrirSt('#stIn');
     const fim = (v) => { fechaSt(); ok(v); };
     $('#stNo').onclick = () => fim(null);
     $('#stOk').onclick = () => {
@@ -77,10 +94,10 @@ function perguntar({ titulo, texto, rotulo, tipo = 'text', placeholder = '', val
 
 function escolher({ titulo, texto, opcoes }) {
   return new Promise((ok) => {
-    $('#stBox').innerHTML = `<h4>${esc(titulo)}</h4>${texto ? `<p>${esc(texto)}</p>` : ''}` +
+    $('#stBox').innerHTML = `<h4 id="stT">${esc(titulo)}</h4>${texto ? `<p>${esc(texto)}</p>` : ''}` +
       opcoes.map((o, i) => `<button class="o ${o.perigo ? 'dg' : ''}" data-i="${i}">${esc(o.rotulo)}</button>`).join('') +
       `<button class="o" id="stNo" style="justify-content:center">Cancelar</button>`;
-    $('#stSheet').classList.remove('hide');
+    abrirSt();
     $$('#stBox [data-i]').forEach((b) => (b.onclick = () => { fechaSt(); ok(opcoes[+b.dataset.i].valor); }));
     $('#stNo').onclick = () => { fechaSt(); ok(null); };
   });
@@ -178,7 +195,7 @@ async function initAssociado(opts) {
   };
   const abrir = () => {
     chave = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-    $('#sheet').classList.add('open'); document.body.style.overflow = 'hidden';
+    focoAntes = document.activeElement; $('#sheet').classList.add('open'); document.body.style.overflow = 'hidden'; trava(true); setTimeout(() => $('#shT').focus(), 340);
     if (cred) mostrarLista();
     else { $('#shForm').classList.add('hide'); $('#shDone').classList.add('hide'); $('#shFoot').classList.add('hide'); $('#shId').classList.remove('hide'); $('#shT').innerHTML = 'Quem está<br>indicando?'; setTimeout(() => $('#idNome').focus(), 350); }
   };
@@ -192,7 +209,7 @@ async function initAssociado(opts) {
     } catch (e) { $('#idErr').textContent = e.message; $('#idErr').classList.remove('hide'); }
     finally { $('#idGo').disabled = false; }
   };
-  const fechar = () => { $('#sheet').classList.remove('open'); document.body.style.overflow = ''; };
+  const fechar = () => { $('#sheet').classList.remove('open'); document.body.style.overflow = ''; trava(false); if (focoAntes && focoAntes.focus) focoAntes.focus(); focoAntes = null; };
   $$('[data-open]').forEach((b) => (b.onclick = abrir)); $('#shX').onclick = fechar;
 
   const erro = (t) => { const e = $('#err'); if (!t) { e.classList.add('hide'); return; } e.textContent = t; e.classList.remove('hide'); };
@@ -307,6 +324,7 @@ async function entrar(destino) {
         $('#lErr').classList.add('hide');
       };
       $('#lTroca').onclick = () => alterna(!forte);
+      maskTel($('#lTel'));
       alterna(location.pathname === '/gestao');
       $('#fLogin').onsubmit = async (ev) => {
         ev.preventDefault(); $('#lErr').classList.add('hide'); $('#lGo').disabled = true;
@@ -339,7 +357,7 @@ async function initConsultor() {
   $('#cOi').innerHTML = `Oi, ${esc(primeiro(u.nome))}.<br>Quem chamar agora?`;
   const ROT = { nova: 'Novas', contatado: 'Contatado', negociacao: 'Em negociação', fechou: 'Fechou', perdida: 'Perdida', optout: 'Não quer contato' };
   const ROT1 = { nova: 'Nova', contatado: 'Contatado', negociacao: 'Em negociação', fechou: 'Fechou', perdida: 'Perdida', optout: 'Não quer contato' };
-  let leads = []; let contagem = {}; let atrasadasN = 0; let assoc = []; let filtro = 'nova'; let base = 'indicado'; let meuLink = null; let ab7 = 0; let aFiltro = 'abriu';
+  let leads = []; let contagem = {}; let atrasadasN = 0; let assoc = []; let filtro = 'nova'; let base = 'indicado'; let meuLink = null; let ab7 = 0; let aEscolheu = false; let aFiltro = 'abriu';
 
   async function carregar() {
     try {
@@ -352,7 +370,7 @@ async function initConsultor() {
     const atras = atrasadasN;
     $('#cStat').innerHTML = `<div class="hot"><b>${cnt('nova')}</b><span>Novas</span></div><div><b>${atras}</b><span>Atrasadas</span></div><div><b>${cnt('fechou')}</b><span>Fechadas</span></div>`;
     const nb = $('#cBadge'); nb.textContent = cnt('nova'); nb.classList.toggle('hide', !cnt('nova'));
-    $('#cSeg').innerHTML = Object.entries(ROT).map(([k, l]) => `<button role="tab" class="${filtro === k ? 'on' : ''}" data-k="${k}">${l}<em>${cnt(k)}</em></button>`).join('');
+    $('#cSeg').innerHTML = Object.entries(ROT).map(([k, l]) => `<button role="tab" aria-selected="${filtro === k}" class="${filtro === k ? 'on' : ''}" data-k="${k}">${l}<em>${cnt(k)}</em></button>`).join('');
     $$('#cSeg button').forEach((b) => (b.onclick = () => { filtro = b.dataset.k; carregar(); }));
     const linhas = leads.filter((x) => x.status === filtro);
     $('#cList').innerHTML = linhas.length ? linhas.map((l) => {
@@ -368,7 +386,7 @@ async function initConsultor() {
 
     const msgUniversal = `Olá! Aqui é ${primeiro(u.nome)}, da FlexiAuto CG. Criamos o FlexiZero: a cada pessoa que você indicar e fechar com a gente, você ganha 10% de desconto na mensalidade seguinte. Indique por aqui: ${meuLink}`;
     $('#cLink').innerHTML = meuLink ? `<h3>Seu link FlexiZero</h3><div class="url">${esc(meuLink)}</div><div class="hint">${ab7} abertura${ab7 === 1 ? '' : 's'} nos últimos 7 dias. Envie para seus associados: quem abrir aparece na aba Associados.</div>
-      <div class="acts3"><button class="btn nv" id="lkCopia">${ico('link')}Copiar link</button><button class="btn nv" id="lkMsg">Copiar mensagem</button><button class="btn wa" id="lkWa">${ico('wa')}WhatsApp</button></div>` : '';
+      <div class="acts3"><button class="btn wa" id="lkWa">${ico('wa')}Enviar pelo WhatsApp</button><button class="btn nv" id="lkCopia">${ico('link')}Copiar link</button><button class="btn nv" id="lkMsg">Copiar texto</button></div>` : '';
     if (meuLink) {
       const copiar = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch { toast('Não consegui copiar. Selecione o texto e copie.'); } };
       $('#lkCopia').onclick = () => copiar(meuLink, 'Link copiado');
@@ -377,8 +395,9 @@ async function initConsultor() {
     }
     const semInd = (a) => a.aberturas > 0 && a.indicacoes === 0;
     const nAbriu = assoc.filter(semInd).length; const nInd = assoc.filter((a) => a.indicacoes > 0).length;
-    $('#aSeg').innerHTML = [['abriu', 'Abriram e não indicaram', nAbriu], ['indicou', 'Indicaram', nInd], ['todos', 'Todos', assoc.length]].map(([k, l, n]) => `<button role="tab" class="${aFiltro === k ? 'on' : ''}" data-k="${k}">${l}<em>${n}</em></button>`).join('');
-    $$('#aSeg button').forEach((b) => (b.onclick = () => { aFiltro = b.dataset.k; desenhar(); }));
+    if (!aEscolheu) aFiltro = nAbriu ? 'abriu' : nInd ? 'indicou' : 'todos'; // abre na primeira aba que tem gente
+    $('#aSeg').innerHTML = [['abriu', 'Abriram e não indicaram', nAbriu], ['indicou', 'Indicaram', nInd], ['todos', 'Todos', assoc.length]].map(([k, l, n]) => `<button role="tab" aria-selected="${aFiltro === k}" class="${aFiltro === k ? 'on' : ''}" data-k="${k}">${l}<em>${n}</em></button>`).join('');
+    $$('#aSeg button').forEach((b) => (b.onclick = () => { aFiltro = b.dataset.k; aEscolheu = true; desenhar(); }));
     const vis = assoc.filter((a) => aFiltro === 'todos' || (aFiltro === 'abriu' ? semInd(a) : a.indicacoes > 0));
     $('#cAssoc').innerHTML = vis.length ? vis.map((a) => {
       const b = [];
@@ -429,7 +448,7 @@ async function initConsultor() {
       <label class="hint" for="naNome">Nome</label><input class="in" id="naNome" autocomplete="off" placeholder="Nome do cliente">
       <label class="hint" for="naTel">WhatsApp</label><input class="in" id="naTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(67) 99999-9999">
       <div class="err hide" id="stErr"></div><button class="btn or" id="stOk" style="margin-top:6px">Gerar link e abrir WhatsApp</button><button class="o" id="stNo" style="justify-content:center">Cancelar</button>`;
-    $('#stSheet').classList.remove('hide'); setTimeout(() => $('#naNome').focus(), 50);
+    abrirSt('#naNome');
     $('#naTel').oninput = (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d; };
     $('#stNo').onclick = fechaSt;
     $('#stOk').onclick = async () => {
@@ -455,7 +474,7 @@ async function initConsultor() {
       <textarea class="ta" id="impTxt" rows="5" placeholder="Maria Souza 67 99999-0000&#10;João (67) 98888-1111"></textarea>
       <div class="hint" id="impInfo"></div><div class="err hide" id="stErr"></div>
       <button class="btn or" id="stOk" style="margin-top:6px">Importar</button><button class="o" id="stNo" style="justify-content:center">Cancelar</button>`;
-    $('#stSheet').classList.remove('hide');
+    abrirSt();
     $('#stNo').onclick = fechaSt;
     const atualiza = () => { const n = lista.length + parse($('#impTxt').value).length; $('#impInfo').textContent = n ? `${n} contato${n > 1 ? 's' : ''} para importar.` : ''; };
     $('#impTxt').oninput = atualiza;
@@ -481,7 +500,7 @@ async function initConsultor() {
           const parte = await api('POST', '/api/consultor/associados/lote', { contatos: contatos.slice(k, k + 500), destino });
           for (const c of Object.keys(parte)) r[c] = (r[c] || 0) + parte[c];
         }
-        fechaSt(); aFiltro = 'todos'; await carregar();
+        fechaSt(); aFiltro = 'todos'; aEscolheu = true; await carregar();
         const extra = [r.jaNaCarteira && `${r.jaNaCarteira} já na sua carteira`, r.deOutro && `${r.deOutro} de outro consultor`, r.jaAssociado && `${r.jaAssociado} já são associados`, r.jaEmAtendimento && `${r.jaEmAtendimento} já em atendimento`, r.suprimidos && `${r.suprimidos} pediram para não ser contatados`, r.invalidos && `${r.invalidos} sem celular válido`].filter(Boolean).join(', ');
         if (destino === 'prospeccao' && r.novos) { filtro = 'nova'; desenhar(); }
         toast(`${r.novos} importado${r.novos === 1 ? '' : 's'}${extra ? ' · ' + extra : ''}`);
@@ -504,7 +523,7 @@ async function initGestao() {
   $('#gTitulo').innerHTML = ehGestor ? 'FlexiZero<br>em números' : 'Descontos<br>do mês';
   $('#gTabs').innerHTML = abas.map(([k, l]) => `<button role="tab" data-g="${k}">${l}</button>`).join('');
   const abrirAba = (k) => {
-    $$('#gTabs button').forEach((b) => b.classList.toggle('on', b.dataset.g === k));
+    $$('#gTabs button').forEach((b) => { b.classList.toggle('on', b.dataset.g === k); b.setAttribute('aria-selected', String(b.dataset.g === k)); });
     ['resumo', 'creditos', 'importar', 'equipe'].forEach((x) => $('#g-' + x).classList.toggle('hide', x !== k));
     ({ resumo, creditos, equipe }[k] || (() => {}))();
   };
@@ -519,7 +538,7 @@ async function initGestao() {
       $('#gMes').textContent = mesAno(r.mes + '-01');
       $('#gStat').innerHTML = `<div><b>${r.total}</b><span>Indicações</span></div><div class="hot"><b>${r.fechadas}</b><span>Fechadas</span></div><div><b>${r.total ? Math.round((r.fechadas / r.total) * 100) : 0}%</b><span>Conversão</span></div>`;
       $('#gAlert').textContent = r.paradas ? `${r.paradas} indicaç${r.paradas > 1 ? 'ões estão' : 'ão está'} sem contato há mais de 24 h. Vale reatribuir.` : 'Nenhuma indicação parada há mais de 24 h.';
-      const barra = (l, v, max) => `<div class="fl"><div><span>${l}</span><span>${v}</span></div><i style="width:${max ? Math.max(4, (v / max) * 100) : 4}%"></i></div>`;
+      const barra = (l, v, max) => `<div class="fl"><div><span>${l}</span><span>${v}</span></div><i style="width:${v && max ? Math.max(4, (v / max) * 100) : 0}%"></i></div>`;
       const cred = r.creditosDoMesSeguinte.reduce((s, c) => s + (c.status !== 'estornado' ? c.total : 0), 0);
       $('#gFunnel').innerHTML = '<h3>Funil</h3>' + barra('Recebidas', r.total, r.total) + barra('Contatadas', r.contatadas, r.total) + barra('Em negociação', r.negociacao, r.total) + barra('Fechadas', r.fechadas, r.total) + `<div class="hint">Descontos gerados para o mês seguinte: ${brl(cred)}</div>`;
       const pr = r.prospeccao; if (pr) $('#gFunnel').innerHTML += `<h3 style="margin-top:16px">Prospecção dos consultores</h3>` + barra('Contatos da agenda', pr.total, Math.max(pr.total, 1)) + barra('Contatados', pr.contatadas, Math.max(pr.total, 1)) + barra('Fecharam', pr.fechadas, Math.max(pr.total, 1)) + '<div class="hint">Venda própria, fora do programa de indicação: não gera desconto.</div>';
@@ -594,6 +613,7 @@ async function initGestao() {
       $$('#eLista [data-u]').forEach((b) => (b.onclick = async () => { try { await api('POST', `/api/gestao/usuarios/${b.dataset.u}/ativo`, { ativo: b.dataset.ativo === '1' }); equipe(); } catch (e) { toast(e.message); } }));
     } catch (e) { tratar(e); }
   }
+  maskTel($('#eTel'));
   $('#ePapel').onchange = () => { const c = $('#ePapel').value === 'consultor'; $('#eFTel').style.display = c ? 'grid' : 'none'; $('#eFForte').style.display = c ? 'none' : 'grid'; };
   $('#eGo').onclick = async () => {
     $('#eErr').classList.add('hide');

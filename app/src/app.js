@@ -30,8 +30,8 @@ export async function buildApp({ logger = true } = {}) {
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-        fontSrc: ['https://fonts.gstatic.com'],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        fontSrc: ["'self'"],
         imgSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
         frameAncestors: ["'none'"],
@@ -106,6 +106,16 @@ export async function buildApp({ logger = true } = {}) {
   // Front-end estatico e paginas do app (uma unica pagina, o JS escolhe a tela pelo caminho)
   await app.register(fastifyStatic, { root: publicDir, index: false, maxAge: '1h' });
   const pagina = async (req, reply) => reply.header('Cache-Control', 'no-store').type('text/html; charset=utf-8').sendFile('index.html', { maxAge: 0 });
+  // PWA: o SW precisa sempre revalidar (senao o navegador demora a ver versao nova) e controlar o site todo.
+  app.get('/sw.js', async (req, reply) => reply
+    .header('Cache-Control', 'no-cache')
+    .header('Service-Worker-Allowed', '/')
+    .type('text/javascript; charset=utf-8')
+    .sendFile('sw.js', { maxAge: 0 }));
+  app.get('/manifest.webmanifest', async (req, reply) => reply
+    .header('Cache-Control', 'no-cache')
+    .type('application/manifest+json; charset=utf-8')
+    .sendFile('manifest.webmanifest', { maxAge: 0 }));
   for (const rota of ['/', '/i/:codigo', '/c/:codigo', '/consultor', '/gestao', '/sair']) app.get(rota, pagina);
 
   app.setNotFoundHandler((req, reply) => {

@@ -3,13 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#071656">
 <meta name="robots" content="noindex, nofollow">
 <title>FlexiZero · FlexiAuto CG</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FlexiZero">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="/js/pwa.js" defer></script>
 <link rel="stylesheet" href="/css/app.css">
 <link rel="stylesheet" href="/css/motion.css">
 </head>
@@ -245,7 +253,7 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="sh-top">
     <button class="x" id="shX" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button>
-    <h3 id="shT">Quem você<br>vai indicar?</h3>
+    <h3 id="shT" tabindex="-1">Quem você<br>vai indicar?</h3>
     <div class="ring" aria-hidden="true"><svg viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="21"/><circle class="fg" id="rg" cx="25" cy="25" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg><b id="rgN">0</b></div>
   </div>
 
@@ -284,7 +292,6 @@
     <div class="err hide" id="err" role="alert"></div>
     <div class="lst" id="lst"></div>
     <div class="consent">
-      <label for="okc"><input type="checkbox" id="okc">Avisei, ou vou avisar, essas pessoas de que a FlexiAuto CG pode chamá-las pelo WhatsApp.</label>
       <details><summary>Como usamos os dados (LGPD)</summary>
         <p>A FlexiAuto CG usa o nome e o telefone dos indicados somente para fazer um contato sobre a proteção veicular, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018). Não coletamos outros dados, não compartilhamos com terceiros e apagamos os contatos de quem não contratar em até 90 dias. Quem for indicado pode pedir a exclusão a qualquer momento respondendo SAIR no WhatsApp ou em <a href="/sair" style="color:var(--navy)">flexizero/sair</a>.</p></details>
     </div>
@@ -305,10 +312,10 @@
     </div>
   </div>
 
-  <div class="sh-foot" id="shFoot"><button class="btn or" id="enviar" disabled>Adicione contatos</button></div>
+  <div class="sh-foot" id="shFoot"><label class="cl" for="okc"><input type="checkbox" id="okc">Avisei, ou vou avisar, essas pessoas de que a FlexiAuto CG pode chamá-las pelo WhatsApp.</label><button class="btn or" id="enviar" disabled>Adicione contatos</button></div>
 </div>
 
-<div class="st hide" id="stSheet"><div id="stBox"></div></div>
+<div class="st hide" id="stSheet" role="dialog" aria-modal="true" aria-labelledby="stT"><div id="stBox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="/js/motion.js" defer></script>

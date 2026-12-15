@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "FlexiZero · FlexiAuto CG",
+  "short_name": "FlexiZero",
+  "description": "Programa de indicação FlexiZero da FlexiAuto CG: fila de indicados, créditos e gestão.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/consultor",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071656",
+  "theme_color": "#071656",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Consultor", "short_name": "Consultor", "description": "Fila de indicados e associados", "url": "/consultor", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Gestão", "short_name": "Gestão", "description": "Resumo, créditos e equipe", "url": "/gestao", "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

@@ -63,3 +63,13 @@ Precisam de um Postgres vazio: `TEST_DATABASE_URL=postgres://usuario@host:5432/f
 ## Revisão (segurança, QA, UX)
 - Consultor não assume associado de outro nem sem dono; aprovar crédito não verifica o indicado sozinho; teto de 100% trava o associado (e vale sem mensalidade: máx. 10 créditos); opt-out vale em importações e identificação por link; refechar após estorno reabre o crédito; token fraco não revela nome/consultor cadastrados.
 - Pendências conhecidas: ver relatório da revisão (retenção LGPD ampliada, /exclusao com prova de posse, tela de reatribuir lead, rate limit por conta).
+
+## PWA (app instalável)
+
+O sistema é um PWA: `manifest.webmanifest`, `sw.js` (service worker), `offline.html` e `js/pwa.js`. Ícones em `public/img/icons/`.
+
+- **O que é cacheado** (cache `fz-static-<VERSION>`): `offline.html`, logos e ícone, mais CSS/JS/imagens locais à medida que são usados. CSS/JS vão "rede primeiro" (sempre revalida; o cache só serve offline), imagens "cache e atualiza em segundo plano".
+- **Nunca cacheado**: `/api/*` (dados pessoais, sessão, LGPD), páginas HTML (`/consultor`, `/i/CODE` etc.), requisições de outras origens, o próprio `sw.js` e o manifest. Sem internet, a navegação cai em `offline.html`.
+- **A cada release** que mudar CSS/JS/imagens/offline: suba `VERSION` no topo de `public/sw.js` (ex.: `v1` para `v2`). Quem já usa o app vê o aviso "Nova versão disponível. Atualizar"; ao tocar, a página recarrega com a versão nova. Os caches antigos são apagados no `activate`. Mesmo sem subir a versão, o `index.html` e o JS/CSS novos chegam, porque são buscados na rede; a versão só limpa o cache e dispara o aviso.
+- **Instalar**: Android/Chrome mostra o botão "Instalar app" (só para consultor e gestão, depois do login; dispensa vale 14 dias). No iPhone (Safari): Compartilhar > Adicionar à Tela de Início (dica mostrada uma vez). Associados (`/i/` e `/c/`) não veem convite. Exige HTTPS (ou localhost).
+- Ao abrir o app instalado, a tela inicial é `/consultor`.
