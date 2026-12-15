@@ -317,7 +317,7 @@ body:has(#stSheet:not(.hide)) .toast{bottom:auto;top:calc(14px + env(safe-area-i
 
 /* ===== acabamento no celular (Android e iPhone) ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--navy)}
-body{background:var(--paper);overscroll-behavior-y:none}
+body{background:var(--paper)}
 button,a,.tab,.seg button{touch-action:manipulation}
 input,textarea,select{-webkit-appearance:none;appearance:none;border-radius:14px}
 .ta{font-size:16px} /* abaixo de 16px o iPhone dá zoom ao tocar no campo */
@@ -350,7 +350,7 @@ body[data-tela="m-login"] .phone{min-height:100svh}
 .fl i:empty{min-width:0}
 
 /* ===== sensação de app no celular: sem elástico, sem puxar para atualizar, sem deslizar para os lados ===== */
-html,body{overscroll-behavior:none;overflow-x:clip;max-width:100%} /* clip (e não hidden): bloqueia o lado sem travar a rolagem vertical */
+html,body{overscroll-behavior-x:none;overscroll-behavior-y:auto;overflow-x:clip;max-width:100%} /* clip (e não hidden): bloqueia o lado sem travar a rolagem vertical */
 @media (pointer:coarse){
   body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   input,textarea,.url,.ta{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
