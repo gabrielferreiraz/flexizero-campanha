@@ -10,7 +10,7 @@ Back-end (Node + Fastify + Postgres) e telas mobile-first (HTML/CSS/JS puro) no 
    - Para ter dados de exemplo, use `SEED_DEMO=true` e `DEMO_PASSWORD=` (mín. 8 caracteres).
 2. `docker compose up --build`
 3. No celular abra:
-   - `/consultor`: consultor entra com **nome + celular** cadastrados pela gestão (aba Equipe); o aparelho fica lembrado por 1 ano. Demonstração: `Carla` + `(49) 98888-0001` ou `Marcos` + `(49) 98888-0002`
+   - `/consultor`: consultor entra com **nome + celular** cadastrados pela gestão (aba Equipe); o aparelho fica lembrado por 1 ano. Demonstração: `Carla` + `(67) 98888-0001` ou `Marcos` + `(67) 98888-0002`
    - `/gestao`: gestor (o `ADMIN_EMAIL`) e financeiro (`financeiro@demo.flexizero`) continuam com e-mail + senha, pois aprovam créditos
    - `/i/CODIGO`: página do associado. Os links com código aparecem no log do container quando `SEED_DEMO=true`, e na aba Associados do consultor.
    - `/sair`: pedido de exclusão para quem foi indicado.
@@ -28,7 +28,7 @@ O seletor de contatos da agenda só existe no Chrome do Android. No iPhone e em 
 
 - Funil sem pular etapas: nova, contatado, negociação, fechou. Perdida exige motivo. Reabrir só o gestor.
 - "Fechou" cria um crédito **pendente** (um por indicação, garantido no banco). Quem aprova e aplica é o financeiro. O consultor não aprova.
-- Competência do desconto: mês seguinte ao fechamento (mês-calendário, fuso de São Paulo, sem data de corte).
+- Competência do desconto: mês seguinte ao fechamento (mês-calendário, fuso de Campo Grande (MS), sem data de corte).
 - Teto: a soma dos descontos aprovados de um associado no mês não passa de 100% da mensalidade.
 - Base do 10%: **a própria mensalidade do associado que indicou** (`CREDITO_BASE=indicador`, padrão). `CREDITO_BASE=indicado` calcula sobre a mensalidade de quem fechou. Sem mensalidade cadastrada do associado, o crédito nasce "valor a definir" e o financeiro informa o valor; importar a base (CSV) com a coluna mensalidade deixa o cálculo automático.
 - A primeira indicação válida de um número vale. Números que já são associados, já indicados, ou que pediram exclusão, são recusados sem revelar o motivo ao associado.
@@ -58,7 +58,7 @@ Precisam de um Postgres vazio: `TEST_DATABASE_URL=postgres://usuario@host:5432/f
 
 - Consultor importa contatos da própria agenda em massa (aba Associados > Importar da agenda): seletor do Android ou lista colada. Entram na carteira dele como não verificados; quem já é de outro consultor é ignorado. Rota: POST /api/consultor/associados/lote (até 500 por vez).
 
-- Na importação da agenda o consultor escolhe o destino: **clientes FlexiAuto** (viram associados) ou **possíveis clientes** (leads de prospecção própria, sem indicador e sem desconto; fecham normalmente mas não geram crédito). Prospecção respeita a lista de opt-out e não entra nas métricas do programa de indicação; a gestão vê num bloco à parte. Migração 003.
+- Na importação da agenda o consultor escolhe o destino: **clientes FlexiAuto CG** (viram associados) ou **possíveis clientes** (leads de prospecção própria, sem indicador e sem desconto; fecham normalmente mas não geram crédito). Prospecção respeita a lista de opt-out e não entra nas métricas do programa de indicação; a gestão vê num bloco à parte. Migração 003.
 
 ## Revisão (segurança, QA, UX)
 - Consultor não assume associado de outro nem sem dono; aprovar crédito não verifica o indicado sozinho; teto de 100% trava o associado (e vale sem mensalidade: máx. 10 créditos); opt-out vale em importações e identificação por link; refechar após estorno reabre o crédito; token fraco não revela nome/consultor cadastrados.

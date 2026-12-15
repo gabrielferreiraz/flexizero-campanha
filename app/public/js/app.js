@@ -9,7 +9,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const ico = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const ini = (n) => n.trim().split(/\s+/).slice(0, 2).map((x) => Array.from(x)[0] || '').join('').toUpperCase();
-/* Uma linha de lista colada: acha o celular (aceita nome terminando em número, como "Ana 2 49 98111-2222") e usa o resto como nome. */
+/* Uma linha de lista colada: acha o celular (aceita nome terminando em número, como "Ana 2 67 98111-2222") e usa o resto como nome. */
 function lerLinha(linha) {
   const m = linha.match(/\+?\(?\d[\d\s().-]{8,}\d/); if (!m) return null;
   let num = m[0]; let resto = linha.replace(num, ' ');
@@ -199,7 +199,7 @@ async function initAssociado(opts) {
   const add = (nome, raw) => {
     nome = (nome || '').trim().slice(0, 80); const t = nacional(raw);
     if (!nome) return 'Falta o nome da pessoa.';
-    if (!celularOk(t)) return `O número de ${nome} está incompleto. Use DDD e celular, como (49) 99999-9999.`;
+    if (!celularOk(t)) return `O número de ${nome} está incompleto. Use DDD e celular, como (67) 99999-9999.`;
     if (sel.some((x) => x.tel === t)) return `${nome} já está na sua lista.`;
     if (sel.length >= MAX) return `O máximo é ${MAX} indicações por envio.`;
     sel.push({ nome, tel: t }); return null;
@@ -243,7 +243,7 @@ async function initAssociado(opts) {
     render(); $('#colar').value = '';
     erro(fora ? `${fora} linha(s) ficaram de fora (${nomes.slice(0, 3).join(', ')}${nomes.length > 3 ? '…' : ''}): sem celular válido, repetidas ou fora do limite.` : ''); if (ok && !fora) toast(`${ok} contato${ok > 1 ? 's adicionados' : ' adicionado'}`);
   };
-  $('#sim').onclick = () => { [['Ricardo Menezes', '(49) 99812-3344'], ['Patrícia Gomes', '+55 49 99701-8899'], ['Diego Falcão', '4999655-1020'], ['Camila Torres', '(49) 99877-2211']].forEach(([n, t]) => { const r = add(n, t); if (r) erro(r); }); render(); };
+  $('#sim').onclick = () => { [['Ricardo Menezes', '(67) 99812-3344'], ['Patrícia Gomes', '+55 67 99701-8899'], ['Diego Falcão', '6799655-1020'], ['Camila Torres', '(67) 99877-2211']].forEach(([n, t]) => { const r = add(n, t); if (r) erro(r); }); render(); };
 
   $('#enviar').onclick = async () => {
     if (enviando || !sel.length || !$('#okc').checked) return;
@@ -266,7 +266,7 @@ async function initAssociado(opts) {
     } finally { enviando = false; render(); }
   };
   $('#avisar').onclick = () => {
-    const msg = 'Oi! Passei o seu contato para a FlexiAuto Proteção Veicular, porque acho que a proteção do seu carro ou moto pode te interessar. Um consultor deve te chamar pelo WhatsApp. Se não quiser receber contato, é só avisar a ele.';
+    const msg = 'Oi! Passei o seu contato para a FlexiAuto CG Proteção Veicular, porque acho que a proteção do seu carro ou moto pode te interessar. Um consultor deve te chamar pelo WhatsApp. Se não quiser receber contato, é só avisar a ele.';
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   };
   $('#okVer').onclick = () => { fechar(); aba('mine'); };
@@ -282,7 +282,7 @@ function initSair() {
   $('#sTel').oninput = (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d; };
   $('#sGo').onclick = async () => {
     $('#sErr').classList.add('hide');
-    if ($('#sTel').value.replace(/\D/g, '').length < 10) { $('#sErr').textContent = 'Informe o número com DDD, como (49) 99999-9999.'; $('#sErr').classList.remove('hide'); return; }
+    if ($('#sTel').value.replace(/\D/g, '').length < 10) { $('#sErr').textContent = 'Informe o número com DDD, como (67) 99999-9999.'; $('#sErr').classList.remove('hide'); return; }
     try { await api('POST', '/api/public/exclusao', { telefone: $('#sTel').value }); $('#sForm').classList.add('hide'); $('#sOk').classList.remove('hide'); }
     catch (e) { $('#sErr').textContent = e.message; $('#sErr').classList.remove('hide'); }
   };
@@ -366,7 +366,7 @@ async function initConsultor() {
     $$('[data-wa]').forEach((b) => (b.onclick = () => chamar(+b.dataset.wa)));
     $$('[data-sts]').forEach((b) => (b.onclick = () => status(+b.dataset.sts)));
 
-    const msgUniversal = `Olá! Aqui é ${primeiro(u.nome)}, da FlexiAuto. Criamos o FlexiZero: a cada pessoa que você indicar e fechar com a gente, você ganha 10% de desconto na mensalidade seguinte. Indique por aqui: ${meuLink}`;
+    const msgUniversal = `Olá! Aqui é ${primeiro(u.nome)}, da FlexiAuto CG. Criamos o FlexiZero: a cada pessoa que você indicar e fechar com a gente, você ganha 10% de desconto na mensalidade seguinte. Indique por aqui: ${meuLink}`;
     $('#cLink').innerHTML = meuLink ? `<h3>Seu link FlexiZero</h3><div class="url">${esc(meuLink)}</div><div class="hint">${ab7} abertura${ab7 === 1 ? '' : 's'} nos últimos 7 dias. Envie para seus associados: quem abrir aparece na aba Associados.</div>
       <div class="acts3"><button class="btn nv" id="lkCopia">${ico('link')}Copiar link</button><button class="btn nv" id="lkMsg">Copiar mensagem</button><button class="btn wa" id="lkWa">${ico('wa')}WhatsApp</button></div>` : '';
     if (meuLink) {
@@ -394,8 +394,8 @@ async function initConsultor() {
   async function chamar(id) {
     const l = leads.find((x) => x.id === id);
     const msg = l.origem === 'prospeccao'
-      ? `Olá, ${primeiro(l.nome)}! Aqui é ${primeiro(u.nome)}, da FlexiAuto Proteção Veicular. Tudo bem? Posso te explicar rapidinho como funciona a proteção para carro e moto? Se preferir não receber contato, é só responder SAIR.`
-      : `Olá, ${primeiro(l.nome)}! Aqui é ${primeiro(u.nome)}, da FlexiAuto Proteção Veicular. ${primeiro(l.indicadoPor)} indicou você para conhecer a proteção do seu carro ou moto. Posso te explicar rapidinho? Se preferir não receber contato, é só responder SAIR.`;
+      ? `Olá, ${primeiro(l.nome)}! Aqui é ${primeiro(u.nome)}, da FlexiAuto CG Proteção Veicular. Tudo bem? Posso te explicar rapidinho como funciona a proteção para carro e moto? Se preferir não receber contato, é só responder SAIR.`
+      : `Olá, ${primeiro(l.nome)}! Aqui é ${primeiro(u.nome)}, da FlexiAuto CG Proteção Veicular. ${primeiro(l.indicadoPor)} indicou você para conhecer a proteção do seu carro ou moto. Posso te explicar rapidinho? Se preferir não receber contato, é só responder SAIR.`;
     window.open(`https://wa.me/${l.telefone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     if (l.status === 'nova') { try { await api('PATCH', `/api/consultor/leads/${id}/status`, { status: 'contatado' }); toast('Marcado como contatado'); await carregar(); } catch (e) { toast(e.message); } }
   }
@@ -418,8 +418,8 @@ async function initConsultor() {
   async function enviarLink(id, dado) {
     const a = dado || assoc.find((x) => x.id === id);
     const msg = a.aberturas > 0 && a.indicacoes === 0
-      ? `Oi, ${primeiro(a.nome)}! Aqui é ${primeiro(u.nome)}, da FlexiAuto. Vi que você abriu o FlexiZero. Indicar leva 1 minuto: coloque o nome e o WhatsApp de quem pode se interessar e, se fechar, você ganha 10% na mensalidade seguinte. Seu link: ${a.link}`
-      : `Olá, ${primeiro(a.nome)}! Aqui é ${primeiro(u.nome)}, da FlexiAuto. Bem-vindo(a)! Criamos o FlexiZero: a cada pessoa que você indicar e fechar com a gente, você ganha 10% de desconto na mensalidade seguinte. Indique pelo seu link: ${a.link}`;
+      ? `Oi, ${primeiro(a.nome)}! Aqui é ${primeiro(u.nome)}, da FlexiAuto CG. Vi que você abriu o FlexiZero. Indicar leva 1 minuto: coloque o nome e o WhatsApp de quem pode se interessar e, se fechar, você ganha 10% na mensalidade seguinte. Seu link: ${a.link}`
+      : `Olá, ${primeiro(a.nome)}! Aqui é ${primeiro(u.nome)}, da FlexiAuto CG. Bem-vindo(a)! Criamos o FlexiZero: a cada pessoa que você indicar e fechar com a gente, você ganha 10% de desconto na mensalidade seguinte. Indique pelo seu link: ${a.link}`;
     window.open(`https://wa.me/${a.telefone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     try { await api('POST', `/api/consultor/associados/${id}/link-enviado`, {}); } catch { /* nao bloqueia */ }
     carregar();
@@ -427,7 +427,7 @@ async function initConsultor() {
   $('#novoAssoc').onclick = async () => {
     $('#stBox').innerHTML = `<h4>Novo associado</h4><p>Cliente que acabou de fechar. Vamos abrir o WhatsApp com o link dele.</p>
       <label class="hint" for="naNome">Nome</label><input class="in" id="naNome" autocomplete="off" placeholder="Nome do cliente">
-      <label class="hint" for="naTel">WhatsApp</label><input class="in" id="naTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(49) 99999-9999">
+      <label class="hint" for="naTel">WhatsApp</label><input class="in" id="naTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(67) 99999-9999">
       <div class="err hide" id="stErr"></div><button class="btn or" id="stOk" style="margin-top:6px">Gerar link e abrir WhatsApp</button><button class="o" id="stNo" style="justify-content:center">Cancelar</button>`;
     $('#stSheet').classList.remove('hide'); setTimeout(() => $('#naNome').focus(), 50);
     $('#naTel').oninput = (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d; };
@@ -447,12 +447,12 @@ async function initConsultor() {
     const parse = (txt) => txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map(lerLinha).filter(Boolean);
     $('#stBox').innerHTML = `<h4>Importar da agenda</h4><p>Traga vários contatos de uma vez. Eles entram na sua carteira e você envia o link a cada um quando quiser.</p>
       <div class="dest" role="radiogroup" aria-label="Quem são esses contatos?">
-        <button type="button" class="o" data-d="associado" role="radio" aria-checked="false"><b>São clientes FlexiAuto</b><span>Viram associados e recebem o link do FlexiZero.</span></button>
+        <button type="button" class="o" data-d="associado" role="radio" aria-checked="false"><b>São clientes FlexiAuto CG</b><span>Viram associados e recebem o link do FlexiZero.</span></button>
         <button type="button" class="o" data-d="prospeccao" role="radio" aria-checked="false"><b>São possíveis clientes</b><span>Entram na sua fila como venda própria, sem desconto.</span></button>
       </div>
       ${temPicker ? `<button class="btn nv" id="impPick" type="button">${ico('book')}Escolher contatos da agenda</button>` : '<div class="info">Neste aparelho a agenda não abre pelo navegador. Cole a lista abaixo: um contato por linha, com nome e número.</div>'}
       <label class="hint" for="impTxt">Ou cole uma lista</label>
-      <textarea class="ta" id="impTxt" rows="5" placeholder="Maria Souza 49 99999-0000&#10;João (49) 98888-1111"></textarea>
+      <textarea class="ta" id="impTxt" rows="5" placeholder="Maria Souza 67 99999-0000&#10;João (67) 98888-1111"></textarea>
       <div class="hint" id="impInfo"></div><div class="err hide" id="stErr"></div>
       <button class="btn or" id="stOk" style="margin-top:6px">Importar</button><button class="o" id="stNo" style="justify-content:center">Cancelar</button>`;
     $('#stSheet').classList.remove('hide');
@@ -472,7 +472,7 @@ async function initConsultor() {
     };
     $('#stOk').onclick = async () => {
       const contatos = [...lista, ...parse($('#impTxt').value)];
-      if (!destino) { $('#stErr').textContent = 'Diga quem são: clientes FlexiAuto ou possíveis clientes.'; $('#stErr').classList.remove('hide'); return; }
+      if (!destino) { $('#stErr').textContent = 'Diga quem são: clientes FlexiAuto CG ou possíveis clientes.'; $('#stErr').classList.remove('hide'); return; }
       if (!contatos.length) { $('#stErr').textContent = 'Escolha ou cole pelo menos um contato.'; $('#stErr').classList.remove('hide'); return; }
       $('#stOk').disabled = true;
       try {

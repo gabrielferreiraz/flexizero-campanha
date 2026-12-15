@@ -294,3 +294,7 @@
 .seg button{min-height:44px}
 .sh-top .x,.ct .rm{min-width:44px;min-height:44px}
 .mes b{text-transform:none}
+
+/* marca: selo CG ao lado do logo */
+.brand{display:inline-flex;align-items:center;gap:8px}
+.brand i{font:900 italic 12px/1 var(--display,inherit);font-stretch:114%;letter-spacing:.5px;background:var(--orange);color:var(--navy);padding:5px 7px 4px;transform:skewX(-12deg);border-radius:3px}

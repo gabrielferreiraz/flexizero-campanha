@@ -1,6 +1,6 @@
-const TZ = 'America/Sao_Paulo';
+const TZ = 'America/Campo_Grande';
 
-/** 'YYYY-MM-DD' no fuso de Sao Paulo. */
+/** 'YYYY-MM-DD' no fuso de Campo Grande (MS). */
 export function dataSP(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }

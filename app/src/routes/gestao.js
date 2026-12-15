@@ -43,7 +43,7 @@ export default async function (app) {
     const ini = req.query.mes ? competenciaDe(req.query.mes) : competenciaAtual();
     if (!ini) return reply.code(400).send({ erro: 'Mês inválido. Use AAAA-MM.' });
     const fim = mesSeguinteDe(ini);
-    const periodo = `i.criado_em >= ($1::date)::timestamp AT TIME ZONE 'America/Sao_Paulo' AND i.criado_em < ($2::date)::timestamp AT TIME ZONE 'America/Sao_Paulo'`;
+    const periodo = `i.criado_em >= ($1::date)::timestamp AT TIME ZONE 'America/Campo_Grande' AND i.criado_em < ($2::date)::timestamp AT TIME ZONE 'America/Campo_Grande'`;
 
     const { rows: [t] } = await pool.query(
       `SELECT count(*)::int AS total,
@@ -69,7 +69,7 @@ export default async function (app) {
     const { rows: [at] } = await pool.query(
       `SELECT
          (SELECT COALESCE(sum(aberturas), 0)::int FROM visitas_link WHERE dia >= $1::date AND dia < $2::date) AS aberturas_link,
-         (SELECT count(*)::int FROM associados WHERE origem <> 'importado' AND criado_em >= ($1::date)::timestamp AT TIME ZONE 'America/Sao_Paulo' AND criado_em < ($2::date)::timestamp AT TIME ZONE 'America/Sao_Paulo') AS associados_novos,
+         (SELECT count(*)::int FROM associados WHERE origem <> 'importado' AND criado_em >= ($1::date)::timestamp AT TIME ZONE 'America/Campo_Grande' AND criado_em < ($2::date)::timestamp AT TIME ZONE 'America/Campo_Grande') AS associados_novos,
          (SELECT count(DISTINCT associado_id)::int FROM indicacoes i WHERE i.origem = 'indicacao' AND ${periodo}) AS indicadores`, [ini, fim]);
     const { rows: [pr] } = await pool.query(
       `SELECT count(*)::int AS total, count(*) FILTER (WHERE status <> 'nova')::int AS contatadas, count(*) FILTER (WHERE status = 'fechou')::int AS fechadas

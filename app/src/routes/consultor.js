@@ -176,7 +176,7 @@ export default async function (app) {
     const nome = limparNome(req.body.nome);
     const tel = nacional(req.body.telefone);
     if (nome.length < 2) return reply.code(400).send({ erro: 'Informe o nome do cliente.' });
-    if (!celularValido(tel)) return reply.code(400).send({ erro: 'Telefone inválido. Use DDD e celular, como (49) 99999-9999.' });
+    if (!celularValido(tel)) return reply.code(400).send({ erro: 'Telefone inválido. Use DDD e celular, como (67) 99999-9999.' });
     const e164 = comPais(tel);
     return tx(async (db) => {
       if (await suprimido(db, e164)) return reply.code(409).send({ erro: 'Este número pediu para não ser contatado.' });

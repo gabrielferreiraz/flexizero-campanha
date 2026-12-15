@@ -30,16 +30,16 @@ export async function seed() {
   const mk = async (nome, email, papel, telefone = null) => (await pool.query(
     'INSERT INTO usuarios (nome, email, senha_hash, papel, codigo_link, telefone) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id',
     [nome, email, hash, papel, papel === 'consultor' ? novoCodigo(10) : null, telefone])).rows[0].id;
-  const carla = await mk('Carla Moreira', 'carla@demo.flexizero', 'consultor', '5549988880001');
-  const marcos = await mk('Marcos Tavares', 'marcos@demo.flexizero', 'consultor', '5549988880002');
+  const carla = await mk('Carla Moreira', 'carla@demo.flexizero', 'consultor', '5567988880001');
+  const marcos = await mk('Marcos Tavares', 'marcos@demo.flexizero', 'consultor', '5567988880002');
   await mk('Financeiro Demo', 'financeiro@demo.flexizero', 'financeiro');
 
   const assoc = [
-    ['João Batista', '5549991110000', 'Chapecó', carla, 180],
-    ['Ana Beatriz Moura', '5549991112233', 'Chapecó', carla, 165],
-    ['Mariana Costa', '5549991114455', 'Xaxim', carla, 150],
-    ['Eduardo Klein', '5549991116677', 'Chapecó', marcos, 210],
-    ['Sandra Pires', '5549991118899', 'Pinhalzinho', marcos, 140],
+    ['João Batista', '5567991110000', 'Campo Grande', carla, 180],
+    ['Ana Beatriz Moura', '5567991112233', 'Campo Grande', carla, 165],
+    ['Mariana Costa', '5567991114455', 'Sidrolândia', carla, 150],
+    ['Eduardo Klein', '5567991116677', 'Campo Grande', marcos, 210],
+    ['Sandra Pires', '5567991118899', 'Terenos', marcos, 140],
   ];
   const ids = [];
   for (const [nome, tel, cid, cons, m] of assoc) {
@@ -49,12 +49,12 @@ export async function seed() {
     ids.push(r);
   }
   const leads = [
-    [0, carla, 'Marcos Pereira', '5549988001122', 'nova', 0.4],
-    [1, carla, 'Letícia Souza', '5549988003344', 'nova', 5],
-    [1, carla, 'Rafael Dutra', '5549988005566', 'contatado', 26],
-    [2, carla, 'Thiago Brandão', '5549988007711', 'negociacao', 30],
-    [3, marcos, 'Paulo Henrique', '5549988007788', 'negociacao', 30],
-    [3, marcos, 'Gustavo Reis', '5549988001212', 'perdida', 200],
+    [0, carla, 'Marcos Pereira', '5567988001122', 'nova', 0.4],
+    [1, carla, 'Letícia Souza', '5567988003344', 'nova', 5],
+    [1, carla, 'Rafael Dutra', '5567988005566', 'contatado', 26],
+    [2, carla, 'Thiago Brandão', '5567988007711', 'negociacao', 30],
+    [3, marcos, 'Paulo Henrique', '5567988007788', 'negociacao', 30],
+    [3, marcos, 'Gustavo Reis', '5567988001212', 'perdida', 200],
   ];
   for (const [ai, cons, nome, tel, st, horas] of leads) {
     await pool.query(
@@ -63,7 +63,7 @@ export async function seed() {
       [ids[ai].id, cons, nome, tel, st, st === 'perdida' ? 'Sem interesse' : null, String(horas)]);
   }
   console.log('\nDados de demonstracao criados.');
-  console.log('Consultor: Carla Moreira + (49) 98888-0001 | Financeiro: financeiro@demo.flexizero (senha: DEMO_PASSWORD)');
+  console.log('Consultor: Carla Moreira + (67) 98888-0001 | Financeiro: financeiro@demo.flexizero (senha: DEMO_PASSWORD)');
   const { rows: lk } = await pool.query("SELECT nome, codigo_link FROM usuarios WHERE papel = 'consultor' ORDER BY id");
   console.log('Links dos consultores (iguais para todos os associados deles):');
   lk.forEach((u) => console.log(`  ${u.nome}: ${cfg.publicBaseUrl}/c/${u.codigo_link}`));

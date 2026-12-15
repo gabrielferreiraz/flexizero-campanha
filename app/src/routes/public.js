@@ -98,7 +98,7 @@ export default async function (app) {
     const nome = limparNome(req.body.nome);
     const tel = nacional(req.body.telefone);
     if (nome.length < 2) return reply.code(400).send({ erro: 'Informe o seu nome.' });
-    if (!celularValido(tel)) return reply.code(400).send({ erro: 'Confira o seu WhatsApp: use DDD e celular, como (49) 99999-9999.' });
+    if (!celularValido(tel)) return reply.code(400).send({ erro: 'Confira o seu WhatsApp: use DDD e celular, como (67) 99999-9999.' });
     const e164 = comPais(tel);
 
     const token = novoCodigo(24);
