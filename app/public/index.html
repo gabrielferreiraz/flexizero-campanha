@@ -39,14 +39,23 @@
   <div class="login">
     <img class="logo" src="/img/logo-branco.svg" alt="FlexiAuto">
     <h1>Flexi<span>Zero</span></h1>
-    <p>Entre com o e-mail e a senha que a gestão te passou.</p>
+    <p id="lTxt">Digite seu nome e seu celular. Só na primeira vez: este aparelho fica lembrado.</p>
     <form id="fLogin" autocomplete="on">
-      <label for="lEmail">E-mail</label>
-      <input class="in" id="lEmail" type="email" inputmode="email" autocomplete="username" required>
-      <label for="lSenha">Senha</label>
-      <input class="in" id="lSenha" type="password" autocomplete="current-password" required>
+      <div id="lRapido" style="display:grid;gap:10px">
+        <label for="lNome">Seu nome</label>
+        <input class="in" id="lNome" type="text" autocomplete="name" required>
+        <label for="lTel">Seu celular (com DDD)</label>
+        <input class="in" id="lTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(49) 9 9999-9999" required>
+      </div>
+      <div id="lForte" style="display:none;gap:10px">
+        <label for="lEmail">E-mail</label>
+        <input class="in" id="lEmail" type="email" inputmode="email" autocomplete="username">
+        <label for="lSenha">Senha</label>
+        <input class="in" id="lSenha" type="password" autocomplete="current-password">
+      </div>
       <div class="err hide" id="lErr" role="alert"></div>
       <button class="btn or" id="lGo" type="submit" style="margin-top:6px">Entrar</button>
+      <button class="btn ln" id="lTroca" type="button" style="color:#fff;border-color:rgba(255,255,255,.4)">Sou da gestão ou do financeiro</button>
     </form>
   </div>
 </section>
@@ -216,10 +225,11 @@
         <div id="eLista" style="display:grid;gap:8px"></div>
         <div class="man">
           <label for="eNome">Novo usuário: nome</label><input class="in" id="eNome" type="text" autocomplete="off">
-          <label for="eEmail">E-mail</label><input class="in" id="eEmail" type="email" autocomplete="off">
-          <label for="eSenha">Senha provisória (mín. 8)</label><input class="in" id="eSenha" type="text" autocomplete="off">
           <label for="ePapel">Papel</label>
           <select class="in" id="ePapel"><option value="consultor">Consultor</option><option value="financeiro">Financeiro</option><option value="gestor">Gestor</option></select>
+          <div id="eFTel" style="display:grid;gap:8px"><label for="eTel">Celular do consultor (com DDD)</label><input class="in" id="eTel" type="tel" inputmode="tel" autocomplete="off"></div>
+          <div id="eFForte" style="display:none;gap:8px"><label for="eEmail">E-mail</label><input class="in" id="eEmail" type="email" autocomplete="off">
+          <label for="eSenha">Senha provisória (mín. 8)</label><input class="in" id="eSenha" type="text" autocomplete="off"></div>
           <div class="err hide" id="eErr" role="alert"></div>
           <button class="btn nv" id="eGo" style="min-height:50px;font-size:15px">Criar usuário</button>
         </div>

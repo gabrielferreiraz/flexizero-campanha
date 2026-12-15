@@ -439,9 +439,9 @@ test('gestão: ativação, links em CSV e importação que confirma associados',
   assert.equal(depois.mensalidade, 175);
 
   // consultor criado pela gestao ja recebe o codigo do link
-  const novo = await ger('POST', '/api/gestao/usuarios', { nome: 'Novo Consultor', email: 'novo@t.com', senha: 'senha-12345', papel: 'consultor' });
+  const novo = await ger('POST', '/api/gestao/usuarios', { nome: 'Novo Consultor', telefone: '49977001122', papel: 'consultor' });
   assert.equal(novo.statusCode, 200, novo.body);
-  assert.match((await pool.query(`SELECT codigo_link FROM usuarios WHERE email = 'novo@t.com'`)).rows[0].codigo_link, /^[A-Z2-7]{10}$/);
+  assert.match((await pool.query(`SELECT codigo_link FROM usuarios WHERE telefone = '5549977001122'`)).rows[0].codigo_link, /^[A-Z2-7]{10}$/);
 });
 
 test('segurança: associado alheio não é assumido, opt-out vale na importação e crédito reabre após estorno', async () => {
@@ -472,4 +472,43 @@ test('base padrão: 10% da própria mensalidade do associado que indicou', async
     const { rows: [c] } = await pool.query('SELECT valor FROM creditos WHERE indicacao_id = $1', [l.id]);
     assert.equal(Number(c.valor), 20, '10% de R$ 200 (mensalidade do João)');
   } finally { cfg.creditoBase = antes; }
+});
+
+test('login rápido do consultor: nome + celular, aparelho lembrado', async () => {
+  const gestorCk = await login('gestor@t.com');
+  // gestão cadastra consultor só com nome e celular
+  let r = await app.inject({ method: 'POST', url: '/api/gestao/usuarios', headers: { cookie: gestorCk }, payload: { nome: 'Paulo Éder Silva', telefone: '(49) 98877-6655', papel: 'consultor' } });
+  assert.equal(r.statusCode, 200, r.body);
+  // sem celular valido: recusa; gestor sem senha: recusa
+  r = await app.inject({ method: 'POST', url: '/api/gestao/usuarios', headers: { cookie: gestorCk }, payload: { nome: 'Sem Cel', papel: 'consultor' } });
+  assert.equal(r.statusCode, 400);
+  r = await app.inject({ method: 'POST', url: '/api/gestao/usuarios', headers: { cookie: gestorCk }, payload: { nome: 'Outro Gestor', email: 'g2@t.com', papel: 'gestor' } });
+  assert.equal(r.statusCode, 400);
+  // celular repetido
+  r = await app.inject({ method: 'POST', url: '/api/gestao/usuarios', headers: { cookie: gestorCk }, payload: { nome: 'Dup', telefone: '49988776655', papel: 'consultor' } });
+  assert.equal(r.statusCode, 409);
+
+  // entra com primeiro nome (sem acento/maiuscula) + celular
+  r = await app.inject({ method: 'POST', url: '/api/auth/login-rapido', payload: { nome: ' paulo ', telefone: '49 9 8877-6655' } });
+  assert.equal(r.statusCode, 200, r.body);
+  const ck = `fz_sid=${r.cookies.find((c) => c.name === 'fz_sid').value}`;
+  assert.ok(r.cookies.find((c) => c.name === 'fz_sid').maxAge >= 300 * 86400, 'cookie longo');
+  const me = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: ck } });
+  assert.equal(me.json().usuario.papel, 'consultor');
+  // nao acessa a gestao
+  assert.equal((await app.inject({ method: 'GET', url: '/api/gestao/usuarios', headers: { cookie: ck } })).statusCode, 403);
+
+  // errado: nome ou celular
+  for (const p of [{ nome: 'Pedro', telefone: '49988776655' }, { nome: 'Paulo', telefone: '49988776650' }]) {
+    r = await app.inject({ method: 'POST', url: '/api/auth/login-rapido', payload: p });
+    assert.equal(r.statusCode, 401);
+  }
+  // gestor nao entra por nome+celular (so consultor)
+  r = await app.inject({ method: 'POST', url: '/api/auth/login-rapido', payload: { nome: 'Gestor', telefone: '49988776655' } });
+  assert.equal(r.statusCode, 401);
+  // desativado nao entra
+  const id = (await pool.query(`SELECT id FROM usuarios WHERE telefone = '5549988776655'`)).rows[0].id;
+  await app.inject({ method: 'POST', url: `/api/gestao/usuarios/${id}/ativo`, headers: { cookie: gestorCk }, payload: { ativo: false } });
+  r = await app.inject({ method: 'POST', url: '/api/auth/login-rapido', payload: { nome: 'Paulo', telefone: '49988776655' } });
+  assert.equal(r.statusCode, 401);
 });

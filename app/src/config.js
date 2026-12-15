@@ -29,4 +29,5 @@ export const cfg = {
   maxPorDia: 50,
   maxPorDiaNaoVerificado: 10, // ate alguem confirmar que o indicador e associado ativo
   sessaoDias: 60,
+  sessaoRapidaDias: 365, // consultor: entra uma vez com nome + celular e o aparelho fica lembrado
 };

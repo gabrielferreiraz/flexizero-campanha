@@ -297,9 +297,24 @@ async function entrar(destino) {
   if (!eu) {
     mostrar('m-login');
     return new Promise((ok) => {
+      let forte = false;
+      const alterna = (f) => {
+        forte = f;
+        $('#lRapido').style.display = f ? 'none' : 'grid'; $('#lForte').style.display = f ? 'grid' : 'none';
+        $('#lNome').required = $('#lTel').required = !f; $('#lEmail').required = $('#lSenha').required = f;
+        $('#lTroca').textContent = f ? 'Sou consultor' : 'Sou da gestão ou do financeiro';
+        $('#lTxt').textContent = f ? 'Entre com o e-mail e a senha que a gestão te passou.' : 'Digite seu nome e seu celular. Só na primeira vez: este aparelho fica lembrado.';
+        $('#lErr').classList.add('hide');
+      };
+      $('#lTroca').onclick = () => alterna(!forte);
+      alterna(location.pathname === '/gestao');
       $('#fLogin').onsubmit = async (ev) => {
         ev.preventDefault(); $('#lErr').classList.add('hide'); $('#lGo').disabled = true;
-        try { const r = await api('POST', '/api/auth/login', { email: $('#lEmail').value, senha: $('#lSenha').value }); ok(r.usuario); }
+        try {
+          const r = forte ? await api('POST', '/api/auth/login', { email: $('#lEmail').value, senha: $('#lSenha').value })
+            : await api('POST', '/api/auth/login-rapido', { nome: $('#lNome').value, telefone: $('#lTel').value });
+          ok(r.usuario);
+        }
         catch (e) { $('#lErr').textContent = e.message; $('#lErr').classList.remove('hide'); }
         finally { $('#lGo').disabled = false; }
       };
@@ -575,13 +590,14 @@ async function initGestao() {
   async function equipe() {
     try {
       const r = await api('GET', '/api/gestao/usuarios');
-      $('#eLista').innerHTML = r.usuarios.map((x) => `<article class="card"><div class="hd"><div><h3>${esc(x.nome)}</h3><div class="mt">${esc(x.email)} · ${esc(x.papel)}</div></div><span class="pill ${x.ativo ? 'g' : 'r'}">${x.ativo ? 'Ativo' : 'Inativo'}</span></div>${x.id === u.id ? '' : `<div class="acts3"><button class="btn ${x.ativo ? 'rd' : 'nv'}" data-u="${x.id}" data-ativo="${x.ativo ? 0 : 1}">${x.ativo ? 'Desativar' : 'Reativar'}</button></div>`}</article>`).join('');
+      $('#eLista').innerHTML = r.usuarios.map((x) => `<article class="card"><div class="hd"><div><h3>${esc(x.nome)}</h3><div class="mt">${esc(x.telefone ? fmtTel(x.telefone) : (x.email || ''))} · ${esc(x.papel)}</div></div><span class="pill ${x.ativo ? 'g' : 'r'}">${x.ativo ? 'Ativo' : 'Inativo'}</span></div>${x.id === u.id ? '' : `<div class="acts3"><button class="btn ${x.ativo ? 'rd' : 'nv'}" data-u="${x.id}" data-ativo="${x.ativo ? 0 : 1}">${x.ativo ? 'Desativar' : 'Reativar'}</button></div>`}</article>`).join('');
       $$('#eLista [data-u]').forEach((b) => (b.onclick = async () => { try { await api('POST', `/api/gestao/usuarios/${b.dataset.u}/ativo`, { ativo: b.dataset.ativo === '1' }); equipe(); } catch (e) { toast(e.message); } }));
     } catch (e) { tratar(e); }
   }
+  $('#ePapel').onchange = () => { const c = $('#ePapel').value === 'consultor'; $('#eFTel').style.display = c ? 'grid' : 'none'; $('#eFForte').style.display = c ? 'none' : 'grid'; };
   $('#eGo').onclick = async () => {
     $('#eErr').classList.add('hide');
-    try { await api('POST', '/api/gestao/usuarios', { nome: $('#eNome').value, email: $('#eEmail').value, senha: $('#eSenha').value, papel: $('#ePapel').value }); $('#eNome').value = $('#eEmail').value = $('#eSenha').value = ''; toast('Usuário criado'); equipe(); }
+    try { await api('POST', '/api/gestao/usuarios', { nome: $('#eNome').value, telefone: $('#eTel').value, email: $('#eEmail').value, senha: $('#eSenha').value, papel: $('#ePapel').value }); $('#eNome').value = $('#eTel').value = $('#eEmail').value = $('#eSenha').value = ''; toast('Usuário criado'); equipe(); }
     catch (e) { $('#eErr').textContent = e.message; $('#eErr').classList.remove('hide'); }
   };
 

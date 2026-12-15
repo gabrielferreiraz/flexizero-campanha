@@ -225,31 +225,45 @@ export default async function (app) {
 
   /* ------------------------------ equipe ------------------------------ */
   app.get('/usuarios', { onRequest: gestor }, async () => {
-    const { rows } = await pool.query('SELECT id, nome, email, papel, ativo FROM usuarios ORDER BY papel, nome');
+    const { rows } = await pool.query('SELECT id, nome, email, telefone, papel, ativo FROM usuarios ORDER BY papel, nome');
     return { usuarios: rows };
   });
 
+  // Consultor: nome + celular (entra rapido). Gestor/financeiro: e-mail + senha (aprovam dinheiro, ficam com acesso forte).
   app.post('/usuarios', {
     onRequest: gestor,
     schema: {
       body: {
-        type: 'object', required: ['nome', 'email', 'senha', 'papel'],
+        type: 'object', required: ['nome', 'papel'],
         properties: {
           nome: { type: 'string', minLength: 2, maxLength: 100 },
-          email: { type: 'string', format: 'email', maxLength: 200 },
-          senha: { type: 'string', minLength: 8, maxLength: 200 },
+          telefone: { type: 'string', maxLength: 40 },
+          email: { type: 'string', maxLength: 200 },
+          senha: { type: 'string', maxLength: 200 },
           papel: { type: 'string', enum: ['consultor', 'gestor', 'financeiro'] },
         },
       },
     },
   }, async (req, reply) => {
+    const { papel } = req.body;
+    let email = null; let senhaHash = null; let telefone = null;
+    if (papel === 'consultor') {
+      const tel = nacional(req.body.telefone);
+      if (!celularValido(tel)) return reply.code(400).send({ erro: 'Informe o celular do consultor com DDD.' });
+      telefone = comPais(tel);
+    } else {
+      email = String(req.body.email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply.code(400).send({ erro: 'Informe um e-mail válido.' });
+      if (String(req.body.senha || '').length < 8) return reply.code(400).send({ erro: 'A senha precisa ter ao menos 8 caracteres.' });
+      senhaHash = await hashSenha(req.body.senha);
+    }
     try {
       const { rows: [u] } = await pool.query(
-        'INSERT INTO usuarios (nome, email, senha_hash, papel, codigo_link) VALUES ($1, $2, $3, $4, $5) RETURNING id, nome, email, papel',
-        [req.body.nome.trim(), req.body.email.trim().toLowerCase(), await hashSenha(req.body.senha), req.body.papel, req.body.papel === 'consultor' ? novoCodigo(10) : null]);
+        'INSERT INTO usuarios (nome, email, senha_hash, telefone, papel, codigo_link) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, nome, email, telefone, papel',
+        [req.body.nome.trim(), email, senhaHash, telefone, papel, papel === 'consultor' ? novoCodigo(10) : null]);
       return u;
     } catch (e) {
-      if (e.code === '23505') return reply.code(409).send({ erro: 'Já existe um usuário com esse e-mail.' });
+      if (e.code === '23505') return reply.code(409).send({ erro: papel === 'consultor' ? 'Já existe um usuário com esse celular.' : 'Já existe um usuário com esse e-mail.' });
       throw e;
     }
   });
@@ -266,7 +280,7 @@ export default async function (app) {
   });
 
   /* ------------------------------ importar associados ------------------------------ */
-  // Colunas: nome; telefone; cidade; consultor (e-mail); mensalidade
+  // Colunas: nome; telefone; cidade; consultor (nome, celular ou e-mail); mensalidade
   app.post('/associados/importar', {
     onRequest: gestor, bodyLimit: 4 * 1024 * 1024,
     schema: { body: { type: 'object', required: ['csv'], properties: { csv: { type: 'string', maxLength: 3_000_000 }, simular: { type: 'boolean' } } } },
@@ -275,20 +289,23 @@ export default async function (app) {
     if (!linhas.length) return reply.code(400).send({ erro: 'Arquivo vazio ou sem cabeçalho.' });
     if (linhas.length > 10000) return reply.code(400).send({ erro: 'Máximo de 10.000 linhas por importação.' });
 
-    const { rows: cons } = await pool.query(`SELECT id, email FROM usuarios WHERE papel = 'consultor'`);
-    const porEmail = new Map(cons.map((c) => [c.email, c.id]));
+    const { rows: cons } = await pool.query(`SELECT id, email, telefone, nome FROM usuarios WHERE papel = 'consultor'`);
+    const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const porEmail = new Map();
+    for (const c of cons) { if (c.email) porEmail.set(c.email, c.id); if (c.telefone) porEmail.set(c.telefone.slice(2), c.id); porEmail.set(semAcento(c.nome), c.id); }
     const erros = []; const validos = []; const vistos = new Set();
     for (const { linha, campos } of linhas) {
       const nome = String(campos.nome || '').trim();
       const tel = nacional(campos.telefone);
-      const email = String(campos.consultor || campos.consultoremail || '').trim().toLowerCase();
+      const bruto = String(campos.consultor || campos.consultoremail || '').trim();
+      const email = /^[\d\s()+-]+$/.test(bruto) ? nacional(bruto) : (bruto.includes('@') ? bruto.toLowerCase() : semAcento(bruto));
       const m = String(campos.mensalidade || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
       const mensalidade = m ? Number(m) : null;
       if (nome.length < 2) { erros.push({ linha, erro: 'Nome ausente.' }); continue; }
       if (!celularValido(tel)) { erros.push({ linha, erro: `Telefone inválido (${campos.telefone || 'vazio'}).` }); continue; }
       if (await suprimido(pool, comPais(tel))) { erros.push({ linha, erro: 'Número pediu para não ser contatado (lista de supressão).' }); continue; }
       if (vistos.has(tel)) { erros.push({ linha, erro: 'Telefone repetido no arquivo.' }); continue; }
-      if (email && !porEmail.has(email)) { erros.push({ linha, erro: `Consultor não encontrado: ${email}.` }); continue; }
+      if (email && !porEmail.has(email)) { erros.push({ linha, erro: `Consultor não encontrado: ${bruto}.` }); continue; }
       if (m && Number.isNaN(mensalidade)) { erros.push({ linha, erro: 'Mensalidade inválida.' }); continue; }
       if (mensalidade !== null && !(mensalidade > 0 && mensalidade < 5000)) { erros.push({ linha, erro: 'Mensalidade inválida.' }); continue; }
       vistos.add(tel);

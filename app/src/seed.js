@@ -27,11 +27,11 @@ export async function seed() {
   if (a.n) return;
 
   const hash = await hashSenha(demoSenha);
-  const mk = async (nome, email, papel) => (await pool.query(
-    'INSERT INTO usuarios (nome, email, senha_hash, papel, codigo_link) VALUES ($1,$2,$3,$4,$5) RETURNING id',
-    [nome, email, hash, papel, papel === 'consultor' ? novoCodigo(10) : null])).rows[0].id;
-  const carla = await mk('Carla Moreira', 'carla@demo.flexizero', 'consultor');
-  const marcos = await mk('Marcos Tavares', 'marcos@demo.flexizero', 'consultor');
+  const mk = async (nome, email, papel, telefone = null) => (await pool.query(
+    'INSERT INTO usuarios (nome, email, senha_hash, papel, codigo_link, telefone) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id',
+    [nome, email, hash, papel, papel === 'consultor' ? novoCodigo(10) : null, telefone])).rows[0].id;
+  const carla = await mk('Carla Moreira', 'carla@demo.flexizero', 'consultor', '5549988880001');
+  const marcos = await mk('Marcos Tavares', 'marcos@demo.flexizero', 'consultor', '5549988880002');
   await mk('Financeiro Demo', 'financeiro@demo.flexizero', 'financeiro');
 
   const assoc = [
@@ -63,7 +63,7 @@ export async function seed() {
       [ids[ai].id, cons, nome, tel, st, st === 'perdida' ? 'Sem interesse' : null, String(horas)]);
   }
   console.log('\nDados de demonstracao criados.');
-  console.log('Consultor: carla@demo.flexizero | Financeiro: financeiro@demo.flexizero (senha: DEMO_PASSWORD)');
+  console.log('Consultor: Carla Moreira + (49) 98888-0001 | Financeiro: financeiro@demo.flexizero (senha: DEMO_PASSWORD)');
   const { rows: lk } = await pool.query("SELECT nome, codigo_link FROM usuarios WHERE papel = 'consultor' ORDER BY id");
   console.log('Links dos consultores (iguais para todos os associados deles):');
   lk.forEach((u) => console.log(`  ${u.nome}: ${cfg.publicBaseUrl}/c/${u.codigo_link}`));

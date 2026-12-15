@@ -10,8 +10,8 @@ Back-end (Node + Fastify + Postgres) e telas mobile-first (HTML/CSS/JS puro) no 
    - Para ter dados de exemplo, use `SEED_DEMO=true` e `DEMO_PASSWORD=` (mín. 8 caracteres).
 2. `docker compose up --build`
 3. No celular abra:
-   - `/consultor`: consultor (usuários de demonstração: `carla@demo.flexizero`, `marcos@demo.flexizero`)
-   - `/gestao`: gestor (o `ADMIN_EMAIL`) e financeiro (`financeiro@demo.flexizero`)
+   - `/consultor`: consultor entra com **nome + celular** cadastrados pela gestão (aba Equipe); o aparelho fica lembrado por 1 ano. Demonstração: `Carla` + `(49) 98888-0001` ou `Marcos` + `(49) 98888-0002`
+   - `/gestao`: gestor (o `ADMIN_EMAIL`) e financeiro (`financeiro@demo.flexizero`) continuam com e-mail + senha, pois aprovam créditos
    - `/i/CODIGO`: página do associado. Os links com código aparecem no log do container quando `SEED_DEMO=true`, e na aba Associados do consultor.
    - `/sair`: pedido de exclusão para quem foi indicado.
 
