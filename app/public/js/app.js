@@ -355,24 +355,25 @@ async function initConsultor() {
   const u = await entrar('/consultor'); if (!u) return;
   mostrar('m-c');
   $('#cOi').innerHTML = `Oi, ${esc(primeiro(u.nome))}.<br>Quem chamar agora?`;
-  const ROT = { nova: 'Novas', contatado: 'Contatado', negociacao: 'Em negociação', fechou: 'Fechou', perdida: 'Perdida', optout: 'Não quer contato' };
+  // Filtros da fila: cada um junta as etapas do funil que pedem a mesma atitude do consultor.
+  const GRUPOS = { novas: ['Novas', ['nova']], andamento: ['Em andamento', ['negociacao', 'contatado']], encerradas: ['Encerradas', ['fechou', 'perdida', 'optout']] };
   const ROT1 = { nova: 'Nova', contatado: 'Contatado', negociacao: 'Em negociação', fechou: 'Fechou', perdida: 'Perdida', optout: 'Não quer contato' };
-  let leads = []; let contagem = {}; let atrasadasN = 0; let assoc = []; let filtro = 'nova'; let base = 'indicado'; let meuLink = null; let ab7 = 0; let aEscolheu = false; let aFiltro = 'abriu';
+  let leads = []; let contagem = {}; let assoc = []; let filtro = 'novas'; let base = 'indicado'; let meuLink = null; let ab7 = 0; let aEscolheu = false; let aFiltro = 'abriu';
 
   async function carregar() {
+    const pedido = filtro;
     try {
-      const [r, l, a] = await Promise.all([api('GET', '/api/consultor/resumo'), api('GET', `/api/consultor/leads?status=${filtro}`), api('GET', '/api/consultor/associados')]);
-      leads = l.leads; contagem = r.contagem || {}; atrasadasN = r.atrasadas || 0; assoc = a.associados; base = r.creditoBase; meuLink = r.meuLink; ab7 = r.aberturas7d; desenhar();
+      const [r, a, ...ls] = await Promise.all([api('GET', '/api/consultor/resumo'), api('GET', '/api/consultor/associados'), ...GRUPOS[pedido][1].map((s) => api('GET', `/api/consultor/leads?status=${s}`))]);
+      if (pedido !== filtro) return; // trocou de filtro enquanto carregava: vale a busca mais nova
+      leads = ls.flatMap((l) => l.leads); contagem = r.contagem || {}; assoc = a.associados; base = r.creditoBase; meuLink = r.meuLink; ab7 = r.aberturas7d; desenhar();
     } catch (e) { if (e.status === 401) location.reload(); else toast(e.message); }
   }
   function desenhar() {
     const cnt = (k) => contagem[k] || 0;
-    const atras = atrasadasN;
-    $('#cStat').innerHTML = `<div class="hot"><b>${cnt('nova')}</b><span>Novas</span></div><div><b>${atras}</b><span>Atrasadas</span></div><div><b>${cnt('fechou')}</b><span>Fechadas</span></div>`;
     const nb = $('#cBadge'); nb.textContent = cnt('nova'); nb.classList.toggle('hide', !cnt('nova'));
-    $('#cSeg').innerHTML = Object.entries(ROT).map(([k, l]) => `<button role="tab" aria-selected="${filtro === k}" class="${filtro === k ? 'on' : ''}" data-k="${k}">${l}<em>${cnt(k)}</em></button>`).join('');
+    $('#cSeg').innerHTML = Object.entries(GRUPOS).map(([k, [l, sts]]) => `<button role="tab" aria-selected="${filtro === k}" class="${filtro === k ? 'on' : ''}" data-k="${k}">${l}<em>${sts.reduce((n, s) => n + cnt(s), 0)}</em></button>`).join('');
     $$('#cSeg button').forEach((b) => (b.onclick = () => { filtro = b.dataset.k; carregar(); }));
-    const linhas = leads.filter((x) => x.status === filtro);
+    const linhas = leads.filter((x) => GRUPOS[filtro][1].includes(x.status));
     $('#cList').innerHTML = linhas.length ? linhas.map((l) => {
       const prosp = l.origem === 'prospeccao';
       const atrasada = l.status === 'nova' && !prosp && horas(l.criadoEm) > 2;
@@ -380,17 +381,16 @@ async function initConsultor() {
       const podeMudar = l.proximos.length;
       return `<article class="card ${l.status === 'nova' ? (atrasada ? 'late' : 'new') : ''} ${l.status === 'fechou' ? 'won' : ''}"><div class="hd"><div><h3>${esc(l.nome)}</h3><div class="mt">${esc(fmtTel(l.telefone))} · ${prosp ? '<b>Prospecção própria</b>' : `indicado por <b>${esc(l.indicadoPor)}</b>`}</div>${l.motivo && l.status === 'perdida' ? `<div class="mt">Motivo: ${esc(l.motivo)}</div>` : ''}</div>${pill}</div>
         ${['fechou', 'optout'].includes(l.status) ? '' : `<div class="acts"><button class="btn wa" data-wa="${l.id}">${ico('wa')}WhatsApp</button>${podeMudar ? `<button class="btn sm" data-sts="${l.id}">Status</button>` : '<span></span>'}</div>`}</article>`;
-    }).join('') : `<div class="empty">Nada em “${ROT1[filtro]}” por enquanto.</div>`;
+    }).join('') : `<div class="empty">${filtro === 'novas' ? 'Nenhuma indicação nova agora.<br>Envie seu link na aba <b>Associados</b> para receber mais.' : `Nada em “${GRUPOS[filtro][0]}” por enquanto.`}</div>`;
     $$('[data-wa]').forEach((b) => (b.onclick = () => chamar(+b.dataset.wa)));
     $$('[data-sts]').forEach((b) => (b.onclick = () => status(+b.dataset.sts)));
 
     const msgUniversal = `Olá! Aqui é ${primeiro(u.nome)}, da FlexiAuto CG. Criamos o FlexiZero: a cada pessoa que você indicar e fechar com a gente, você ganha 10% de desconto na mensalidade seguinte. Indique por aqui: ${meuLink}`;
-    $('#cLink').innerHTML = meuLink ? `<h3>Seu link FlexiZero</h3><div class="url">${esc(meuLink)}</div><div class="hint">${ab7} abertura${ab7 === 1 ? '' : 's'} nos últimos 7 dias. Envie para seus associados: quem abrir aparece na aba Associados.</div>
-      <div class="acts3"><button class="btn wa" id="lkWa">${ico('wa')}Enviar pelo WhatsApp</button><button class="btn nv" id="lkCopia">${ico('link')}Copiar link</button><button class="btn nv" id="lkMsg">Copiar texto</button></div>` : '';
+    $('#cLink').innerHTML = meuLink ? `<h3>Seu link FlexiZero</h3><div class="hint">O mesmo link serve para todos os seus associados. ${ab7} abertura${ab7 === 1 ? '' : 's'} nos últimos 7 dias.</div>
+      <div class="acts"><button class="btn wa" id="lkWa">${ico('wa')}Enviar</button><button class="btn sm" id="lkCopia">${ico('link')}Copiar</button></div>` : '';
     if (meuLink) {
       const copiar = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch { toast('Não consegui copiar. Selecione o texto e copie.'); } };
       $('#lkCopia').onclick = () => copiar(meuLink, 'Link copiado');
-      $('#lkMsg').onclick = () => copiar(msgUniversal, 'Mensagem copiada');
       $('#lkWa').onclick = () => window.open(`https://wa.me/?text=${enc(msgUniversal)}`, '_blank', 'noopener');
     }
     const semInd = (a) => a.aberturas > 0 && a.indicacoes === 0;
@@ -443,7 +443,11 @@ async function initConsultor() {
     try { await api('POST', `/api/consultor/associados/${id}/link-enviado`, {}); } catch { /* nao bloqueia */ }
     carregar();
   }
-  $('#novoAssoc').onclick = async () => {
+  $('#addAssoc').onclick = async () => {
+    const v = await escolher({ titulo: 'Adicionar', texto: 'Quem você quer adicionar?', opcoes: [{ rotulo: 'Um cliente novo', valor: 'um' }, { rotulo: 'Vários contatos da agenda', valor: 'agenda' }] });
+    if (v === 'um') novoAssociado(); else if (v === 'agenda') importarAgenda();
+  };
+  function novoAssociado() {
     $('#stBox').innerHTML = `<h4>Novo associado</h4><p>Cliente que acabou de fechar. Vamos abrir o WhatsApp com o link dele.</p>
       <label class="hint" for="naNome">Nome</label><input class="in" id="naNome" autocomplete="off" placeholder="Nome do cliente">
       <label class="hint" for="naTel">WhatsApp</label><input class="in" id="naTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(67) 99999-9999">
@@ -458,9 +462,9 @@ async function initConsultor() {
         enviarLink(r.associado.id, { ...(assoc.find((x) => x.id === r.associado.id) || {}), ...r.associado, aberturas: 0, indicacoes: 0 });
       } catch (e) { $('#stErr').textContent = e.message; $('#stErr').classList.remove('hide'); }
     };
-  };
+  }
   /* importação em massa: seletor de contatos (Android/Chrome) ou lista colada */
-  $('#impAgenda').onclick = () => {
+  function importarAgenda() {
     const temPicker = ('contacts' in navigator) && ('ContactsManager' in window);
     let lista = []; let destino = null;
     const parse = (txt) => txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map(lerLinha).filter(Boolean);
@@ -500,13 +504,12 @@ async function initConsultor() {
           const parte = await api('POST', '/api/consultor/associados/lote', { contatos: contatos.slice(k, k + 500), destino });
           for (const c of Object.keys(parte)) r[c] = (r[c] || 0) + parte[c];
         }
-        fechaSt(); aFiltro = 'todos'; aEscolheu = true; await carregar();
+        fechaSt(); aFiltro = 'todos'; aEscolheu = true; if (destino === 'prospeccao') filtro = 'novas'; await carregar();
         const extra = [r.jaNaCarteira && `${r.jaNaCarteira} já na sua carteira`, r.deOutro && `${r.deOutro} de outro consultor`, r.jaAssociado && `${r.jaAssociado} já são associados`, r.jaEmAtendimento && `${r.jaEmAtendimento} já em atendimento`, r.suprimidos && `${r.suprimidos} pediram para não ser contatados`, r.invalidos && `${r.invalidos} sem celular válido`].filter(Boolean).join(', ');
-        if (destino === 'prospeccao' && r.novos) { filtro = 'nova'; desenhar(); }
         toast(`${r.novos} importado${r.novos === 1 ? '' : 's'}${extra ? ' · ' + extra : ''}`);
       } catch (e) { $('#stErr').textContent = e.message; $('#stErr').classList.remove('hide'); $('#stOk').disabled = false; }
     };
-  };
+  }
   $$('[data-ct]').forEach((b) => (b.onclick = () => { $$('[data-ct]').forEach((x) => x.classList.toggle('on', x === b)); $('#c-fila').classList.toggle('hide', b.dataset.ct !== 'fila'); $('#c-assoc').classList.toggle('hide', b.dataset.ct !== 'assoc'); window.scrollTo(0, 0); }));
   carregar();
   setInterval(() => { if (!document.hidden) window.fzQuiet(carregar); }, 60000);

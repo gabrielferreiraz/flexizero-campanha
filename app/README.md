@@ -49,14 +49,14 @@ Precisam de um Postgres vazio: `TEST_DATABASE_URL=postgres://usuario@host:5432/f
 
 ## Links e identificação (como o associado entra)
 
-- **Link pessoal** `/i/CODIGO`: gerado quando o indicado fecha (consultor toca "Enviar link FlexiZero") ou no "Novo associado" (nome + telefone). Credencial forte: mostra tudo do associado.
+- **Link pessoal** `/i/CODIGO`: gerado quando o indicado fecha (consultor toca "Enviar link FlexiZero") ou em Associados > Adicionar > Um cliente novo (nome + telefone). Credencial forte: mostra tudo do associado.
 - **Link do consultor** `/c/CODIGO` e **link geral** `/c/geral` (flyer/QR): o associado digita nome e WhatsApp uma vez (o navegador pode preencher sozinho) e o aparelho lembra. Esse acesso é fraco: só vê as indicações enviadas daquele aparelho, sem valores.
 - Aberturas são contadas por associado e por consultor; a lista do consultor mostra primeiro quem abriu e não indicou. A gestão vê a ativação.
 - Associado não verificado indica no máximo 10 por dia; o financeiro confirma o associado antes de aprovar o crédito (aprovar um crédito do indicado também verifica o associado). Importar a base verifica por telefone.
 - Indicados: seletor de contatos (só Android/Chrome), "colar lista" (um contato por linha) ou digitação.
 - `GET /api/gestao/associados/links.csv` exporta os links pessoais para canais da associação.
 
-- Consultor importa contatos da própria agenda em massa (aba Associados > Importar da agenda): seletor do Android ou lista colada. Entram na carteira dele como não verificados; quem já é de outro consultor é ignorado. Rota: POST /api/consultor/associados/lote (até 500 por vez).
+- Consultor importa contatos da própria agenda em massa (aba Associados > Adicionar > Vários contatos da agenda): seletor do Android ou lista colada. Entram na carteira dele como não verificados; quem já é de outro consultor é ignorado. Rota: POST /api/consultor/associados/lote (até 500 por vez).
 
 - Na importação da agenda o consultor escolhe o destino: **clientes FlexiAuto CG** (viram associados) ou **possíveis clientes** (leads de prospecção própria, sem indicador e sem desconto; fecham normalmente mas não geram crédito). Prospecção respeita a lista de opt-out e não entra nas métricas do programa de indicação; a gestão vê num bloco à parte. Migração 003.
 

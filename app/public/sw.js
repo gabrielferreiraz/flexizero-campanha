@@ -4,7 +4,7 @@
  * Regras de seguranca (LGPD): /api/* e qualquer coisa fora desta origem NUNCA passam pelo cache;
  * paginas HTML (que carregam a sessao do usuario) tambem nunca sao guardadas.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `fz-static-${VERSION}`;
 const PRECACHE = [
   '/offline.html',

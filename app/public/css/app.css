@@ -274,7 +274,6 @@
 /* ===== link do consultor, colar lista, identificacao ===== */
 .linkcard{margin:16px 16px 0;background:#fff;border-radius:20px;padding:16px;display:grid;gap:10px}
 .linkcard h3{font-family:var(--display);font-stretch:106%;font-size:14px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px}
-.linkcard .url{font-size:13px;font-weight:700;color:var(--navy);background:var(--paper);border-radius:12px;padding:10px 12px;word-break:break-all}
 .linkcard .hint{margin:0}
 .colar{background:#fff;border-radius:18px;padding:14px}
 .colar summary{font-weight:800;color:var(--navy);cursor:pointer}
@@ -344,9 +343,6 @@ body[data-tela="m-login"] .phone{min-height:100svh}
 .bar .sair{background:rgba(7,22,86,.9);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
 .bar .sair{min-height:36px}
 /* cartão do link do consultor: WhatsApp em destaque, cópias lado a lado */
-.linkcard .acts3{grid-template-columns:1fr 1fr}
-.linkcard .acts3 .wa{grid-column:1/-1;min-height:52px}
-.linkcard .acts3 .btn{white-space:nowrap}
 .fl i:empty{min-width:0}
 
 /* ===== sensação de app no celular: sem elástico, sem puxar para atualizar, sem deslizar para os lados ===== */
